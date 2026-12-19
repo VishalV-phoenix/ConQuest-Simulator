@@ -4,7 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>System Design Simulator</title>
-  <link rel="stylesheet" href="./css/styles.css?v=18" />
+  <link rel="stylesheet" href="./css/styles.css?v=21" />
+  <link rel="stylesheet" href="./css/tour.css?v=21" />
 </head>
 <body>
   <div class="app-shell">
@@ -18,7 +19,20 @@
       </div>
 
       <div class="topbar-controls">
-        <span id="stage-progress-label" class="pill pill-blue">Stage 1 of 13</span>
+        <a id="btn-overview-pdf"
+           class="btn btn-secondary btn-download"
+           href="/assets/downloads/system_design_overview.pdf"
+           download="ConQuest-System-Design-Overview.pdf"
+           data-tour="overview-pdf"
+           title="Download the System Design overview (PDF)"
+           aria-label="Download overview PDF">
+          <svg class="icon-download" width="16" height="16" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+               aria-hidden="true"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M5 21h14"/></svg>
+          <span class="btn-download-label">Overview PDF</span>
+        </a>
+
+        <span id="stage-progress-label" class="pill pill-blue"><span class="stage-label-long">Stage 1 of 13</span><span class="stage-label-short">1/13</span></span>
 
         <button
           id="btn-speed"
@@ -34,6 +48,7 @@
           id="btn-glossary"
           class="btn btn-secondary"
           type="button"
+          data-tour="glossary"
         >
           Glossary <span id="glossary-count" class="badge-count">0</span>
         </button>
@@ -45,19 +60,32 @@
         >
           Reset
         </button>
+
+        <button
+          id="btn-help"
+          class="btn btn-secondary btn-help"
+          type="button"
+          data-tour="help"
+          aria-haspopup="menu"
+          aria-expanded="false"
+          aria-label="Help and tutorial"
+          title="Help and tutorial"
+        >
+          ?
+        </button>
       </div>
     </header>
 
     <!-- Mobile stage bar (visible under 900px) -->
     <div class="mobile-timeline-bar">
-      <label for="mobile-stage-select" class="sr-only">Select stage</label>
+      <label for="mobile-stage-select" class="mobile-stage-label">Stage</label>
       <select id="mobile-stage-select" class="select-input"></select>
     </div>
 
     <!-- Main 3-column layout -->
     <main id="workspace" class="workspace is-timeline-collapsed">
       <!-- Left: Stage Timeline -->
-      <aside id="timeline-panel" class="timeline-panel" aria-label="Simulation stages">
+      <aside id="timeline-panel" class="timeline-panel" data-tour="stages" aria-label="Simulation stages">
         <div class="panel-header timeline-header">
           <h2 class="panel-title">Stages</h2>
           <button
@@ -77,7 +105,7 @@
 
       <!-- Center: Architecture Diagram -->
       <section class="diagram-panel" aria-label="Architecture diagram">
-        <div class="diagram-canvas-wrap">
+        <div class="diagram-canvas-wrap" data-tour="diagram">
           <div class="canvas-top-left">
             <button
               id="btn-expand-timeline"
@@ -124,6 +152,7 @@
                 id="btn-fit-all"
                 class="btn-camera btn-camera-text"
                 type="button"
+                data-tour="fit-all"
                 aria-pressed="false"
                 title="Fit entire architecture in view"
               >
@@ -186,7 +215,7 @@
           </svg>
         </div>
 
-        <div class="diagram-legend">
+        <div class="diagram-legend" data-tour="legend">
           <span class="legend-item"><span class="dot-sample dot-blue"></span>Normal / read</span>
           <span class="legend-item"><span class="dot-sample dot-green"></span>Cache hit / fill</span>
           <span class="legend-item"><span class="dot-sample dot-teal"></span>Write / replicate</span>
@@ -195,13 +224,13 @@
           <span class="legend-item"><span class="dot-sample dot-red"></span>Failed / dropped</span>
         </div>
 
-        <div id="minimap-wrap" class="minimap-wrap" aria-label="Architecture mini-map">
+        <div id="minimap-wrap" class="minimap-wrap" data-tour="minimap" aria-label="Architecture mini-map">
           <svg id="diagram-minimap" class="diagram-minimap" role="img" aria-label="Full system overview"></svg>
         </div>
       </section>
 
       <!-- Right: Stage Controls, Question & Concepts -->
-      <aside id="side-panel" class="side-panel" aria-label="Stage guide and interactive controls">
+      <aside id="side-panel" class="side-panel" data-tour="panel" aria-label="Stage guide and interactive controls">
         <div class="side-panel-header">
           <span class="panel-title">Stage Guide</span>
           <button
@@ -304,6 +333,6 @@
     <div id="drawer-body" class="drawer-body"></div>
   </aside>
 
-  <script type="module" src="./js/main.js?v=18"></script>
+  <script type="module" src="./js/main.js?v=21"></script>
 </body>
 </html>

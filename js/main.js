@@ -3,6 +3,7 @@ import { effects } from "./engine/effects.js";
 import { ArchitectureGraph, buildTopology } from "./engine/graph.js";
 import { TrafficSimulator } from "./engine/traffic.js";
 import { PHASES, SimulationState } from "./state.js";
+import { initTour } from "./tour/tour.js";
 import { InfoDrawer } from "./ui/infoDrawer.js";
 import { FinaleModal } from "./ui/finale.js";
 import { SidePanelUI } from "./ui/panel.js";
@@ -40,9 +41,14 @@ const glossaryCountEl = document.getElementById("glossary-count");
 const btnSpeed = document.getElementById("btn-speed");
 const btnGlossary = document.getElementById("btn-glossary");
 const btnReset = document.getElementById("btn-reset");
+const btnHelp = document.getElementById("btn-help");
 
 let speed = 1;
 let activePhaseTimer = null;
+let phaseTimerCallback = null;
+let phaseTimerDeadline = 0;
+let phaseTimerRemaining = 0;
+let simPaused = false;
 let activeEffectCleanup = null;
 
 function updateMeters({ rps, latencyMs, errorPct }) {
@@ -67,9 +73,56 @@ function clearTimersAndEffects() {
     clearTimeout(activePhaseTimer);
     activePhaseTimer = null;
   }
+  phaseTimerCallback = null;
+  phaseTimerDeadline = 0;
+  phaseTimerRemaining = 0;
   if (activeEffectCleanup) {
     activeEffectCleanup();
     activeEffectCleanup = null;
+  }
+}
+
+function schedulePhaseTimer(callback, delayMs) {
+  if (activePhaseTimer) {
+    clearTimeout(activePhaseTimer);
+    activePhaseTimer = null;
+  }
+  phaseTimerCallback = callback;
+  phaseTimerRemaining = Math.max(0, Number(delayMs) || 0);
+  if (simPaused) {
+    phaseTimerDeadline = 0;
+    return;
+  }
+  phaseTimerDeadline = performance.now() + phaseTimerRemaining;
+  activePhaseTimer = setTimeout(() => {
+    activePhaseTimer = null;
+    const fn = phaseTimerCallback;
+    phaseTimerCallback = null;
+    phaseTimerDeadline = 0;
+    phaseTimerRemaining = 0;
+    if (fn) fn();
+  }, phaseTimerRemaining);
+}
+
+function pauseSim() {
+  if (simPaused) return;
+  simPaused = true;
+  state.pause();
+  simulator.pause();
+  if (activePhaseTimer) {
+    clearTimeout(activePhaseTimer);
+    activePhaseTimer = null;
+    phaseTimerRemaining = Math.max(0, phaseTimerDeadline - performance.now());
+  }
+}
+
+function resumeSim() {
+  if (!simPaused) return;
+  simPaused = false;
+  state.resume();
+  simulator.resume();
+  if (phaseTimerCallback) {
+    schedulePhaseTimer(phaseTimerCallback, phaseTimerRemaining);
   }
 }
 
@@ -184,7 +237,7 @@ function startSimulation() {
   configureTrafficOptions(stage, false);
   simulator.start(stage.traffic.baseRate);
 
-  activePhaseTimer = setTimeout(() => {
+  schedulePhaseTimer(() => {
     enterIncidentPhase();
   }, RUNNING_DURATION_MS / speed);
 }
@@ -248,7 +301,7 @@ function applyFixPhase() {
   }
 
   const fixDuration = stage.fixDurationMs || FIXING_DURATION_MS;
-  activePhaseTimer = setTimeout(() => {
+  schedulePhaseTimer(() => {
     if (activeEffectCleanup) {
       activeEffectCleanup();
       activeEffectCleanup = null;
@@ -303,7 +356,7 @@ function replayReviewedIncident(stageId) {
   configureTrafficOptions(stage, false);
   simulator.start(stage.traffic.baseRate);
 
-  activePhaseTimer = setTimeout(() => {
+  schedulePhaseTimer(() => {
     setPhaseBadge("Error", "error");
     graph.setFocus(stage.incidentFocus || stage.focus);
     const effectFn = effects[stage.incident.effect];
@@ -386,7 +439,14 @@ function renderUI() {
   const nextStage = stages.find((st) => st.id === stage.id + 1);
   const hasNextImplemented = Boolean(nextStage && nextStage.implemented);
 
-  stageProgressEl.textContent = `Stage ${activeStageId} of ${stages.length}`;
+  const longSpan = stageProgressEl.querySelector(".stage-label-long");
+  const shortSpan = stageProgressEl.querySelector(".stage-label-short");
+  if (longSpan && shortSpan) {
+    longSpan.textContent = `Stage ${activeStageId} of ${stages.length}`;
+    shortSpan.textContent = `${activeStageId}/${stages.length}`;
+  } else {
+    stageProgressEl.textContent = `Stage ${activeStageId} of ${stages.length}`;
+  }
   glossaryCountEl.textContent = String(s.unlocked.length);
 
   timelineUI.render({
@@ -411,9 +471,33 @@ document.addEventListener("click", (e) => {
   }
 });
 
+function getScrollBehavior() {
+  return window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ? "auto" : "smooth";
+}
+
 btnCloseCrashModal?.addEventListener("click", hideCrashModal);
-btnCrashInspect?.addEventListener("click", hideCrashModal);
-btnCrashFix?.addEventListener("click", enterQuestionPhase);
+btnCrashInspect?.addEventListener("click", () => {
+  hideCrashModal();
+  const diagramEl = document.querySelector(".diagram-canvas-wrap");
+  if (diagramEl) {
+    diagramEl.scrollIntoView({ behavior: getScrollBehavior(), block: "start" });
+  }
+});
+btnCrashFix?.addEventListener("click", () => {
+  if (workspaceEl?.classList.contains("is-side-collapsed")) {
+    setSidePanelHidden(false);
+  }
+  enterQuestionPhase();
+  const questionCard = document.querySelector("#side-panel-content .question-card");
+  if (questionCard) {
+    questionCard.scrollIntoView({ behavior: getScrollBehavior(), block: "start" });
+    const heading = questionCard.querySelector(".stage-heading");
+    if (heading) {
+      heading.setAttribute("tabindex", "-1");
+      heading.focus({ preventScroll: true });
+    }
+  }
+});
 crashModalBackdropEl?.addEventListener("click", (e) => {
   if (e.target === crashModalBackdropEl) hideCrashModal();
 });
@@ -503,25 +587,197 @@ btnExpandTimeline?.addEventListener("click", () => {
   setTimelineCollapsed(false);
 });
 
-btnSpeed.addEventListener("click", () => {
+function toggleSpeed() {
   speed = speed === 1 ? 2 : 1;
   simulator.setSpeed(speed);
-  btnSpeed.textContent = `Speed: ${speed}x`;
-  btnSpeed.setAttribute("aria-pressed", speed === 2 ? "true" : "false");
-});
+  const label = `Speed: ${speed}x`;
+  const pressed = speed === 2 ? "true" : "false";
+  btnSpeed.textContent = label;
+  btnSpeed.setAttribute("aria-pressed", pressed);
+  if (helpSpeedBtn) {
+    helpSpeedBtn.textContent = label;
+    helpSpeedBtn.setAttribute("aria-pressed", pressed);
+  }
+}
 
-btnGlossary.addEventListener("click", () => {
-  drawer.openGlossary(state.get().unlocked);
-});
-
-btnReset.addEventListener("click", () => {
+function confirmReset() {
   if (!window.confirm("Reset simulation progress and start from Stage 1?")) return;
   clearTimersAndEffects();
   simulator.stop();
   sidePanelUI.resetQuestionSelection();
   state.reset();
   syncViewToState();
+}
+
+btnSpeed.addEventListener("click", toggleSpeed);
+
+btnGlossary.addEventListener("click", () => {
+  drawer.openGlossary(state.get().unlocked);
+});
+
+btnReset.addEventListener("click", confirmReset);
+
+const tour = initTour({
+  pauseSim,
+  resumeSim,
+  hasSavedProgress: () => state.hasSavedProgress(),
+});
+
+let helpBackdropEl = null;
+let helpMenuEl = null;
+let helpSpeedBtn = null;
+
+function ensureHelpMenu() {
+  if (helpMenuEl) return;
+
+  helpBackdropEl = document.createElement("div");
+  helpBackdropEl.className = "help-backdrop hidden";
+  helpBackdropEl.addEventListener("click", () => closeHelpMenu());
+
+  helpMenuEl = document.createElement("div");
+  helpMenuEl.id = "help-menu";
+  helpMenuEl.className = "help-menu hidden";
+  helpMenuEl.setAttribute("role", "dialog");
+  helpMenuEl.setAttribute("aria-modal", "false");
+  helpMenuEl.setAttribute("aria-labelledby", "help-menu-title");
+
+  const head = document.createElement("div");
+  head.className = "help-menu-head";
+
+  const title = document.createElement("h3");
+  title.id = "help-menu-title";
+  title.className = "help-menu-title";
+  title.textContent = "Help & Tips";
+
+  const closeBtn = document.createElement("button");
+  closeBtn.type = "button";
+  closeBtn.className = "help-close-btn";
+  closeBtn.setAttribute("aria-label", "Close help menu");
+  closeBtn.innerHTML = "&times;";
+  closeBtn.addEventListener("click", () => closeHelpMenu());
+
+  head.appendChild(title);
+  head.appendChild(closeBtn);
+
+  const replayBtn = document.createElement("button");
+  replayBtn.type = "button";
+  replayBtn.className = "help-replay-btn";
+  replayBtn.textContent = "Replay tutorial";
+  replayBtn.addEventListener("click", () => {
+    closeHelpMenu({ restoreFocus: false });
+    tour.startTour();
+  });
+
+  const phoneActions = document.createElement("div");
+  phoneActions.className = "help-phone-actions";
+
+  helpSpeedBtn = document.createElement("button");
+  helpSpeedBtn.type = "button";
+  helpSpeedBtn.className = "help-action-btn";
+  helpSpeedBtn.textContent = `Speed: ${speed}x`;
+  helpSpeedBtn.setAttribute("aria-pressed", speed === 2 ? "true" : "false");
+  helpSpeedBtn.addEventListener("click", () => {
+    closeHelpMenu();
+    toggleSpeed();
+  });
+
+  const helpResetBtn = document.createElement("button");
+  helpResetBtn.type = "button";
+  helpResetBtn.className = "help-action-btn help-reset-btn";
+  helpResetBtn.textContent = "Reset";
+  helpResetBtn.addEventListener("click", () => {
+    closeHelpMenu();
+    confirmReset();
+  });
+
+  phoneActions.appendChild(helpSpeedBtn);
+  phoneActions.appendChild(helpResetBtn);
+
+  const helpOverviewLink = document.createElement("a");
+  helpOverviewLink.className = "help-action-btn help-download-btn";
+  helpOverviewLink.href = "/assets/downloads/system_design_overview.pdf";
+  helpOverviewLink.download = "ConQuest-System-Design-Overview.pdf";
+  helpOverviewLink.textContent = "Overview PDF";
+  helpOverviewLink.addEventListener("click", () => {
+    closeHelpMenu();
+  });
+  phoneActions.appendChild(helpOverviewLink);
+
+  const tipsList = document.createElement("ul");
+  tipsList.className = "help-tips-list";
+  const tips = [
+    "Drag or scroll the diagram to explore, or press Fit all.",
+    "Click any underlined term (\u24D8) to open its concept card.",
+    "Revisit completed stages anytime from the Stages drawer.",
+  ];
+  for (const tipText of tips) {
+    const li = document.createElement("li");
+    li.className = "help-tip-item";
+    li.textContent = tipText;
+    tipsList.appendChild(li);
+  }
+
+  helpMenuEl.appendChild(head);
+  helpMenuEl.appendChild(replayBtn);
+  helpMenuEl.appendChild(phoneActions);
+  helpMenuEl.appendChild(tipsList);
+
+  document.body.appendChild(helpBackdropEl);
+  document.body.appendChild(helpMenuEl);
+}
+
+function positionHelpMenu() {
+  if (!helpMenuEl || !btnHelp) return;
+  const rect = btnHelp.getBoundingClientRect();
+  const top = Math.min(Math.round(rect.bottom + 8), Math.max(12, window.innerHeight - 120));
+  const right = Math.max(12, Math.round(window.innerWidth - rect.right));
+  helpMenuEl.style.top = `${top}px`;
+  helpMenuEl.style.right = `${right}px`;
+}
+
+function isHelpMenuOpen() {
+  return Boolean(helpMenuEl && !helpMenuEl.classList.contains("hidden"));
+}
+
+function openHelpMenu() {
+  ensureHelpMenu();
+  helpBackdropEl.classList.remove("hidden");
+  helpMenuEl.classList.remove("hidden");
+  positionHelpMenu();
+  btnHelp?.setAttribute("aria-expanded", "true");
+  helpMenuEl.querySelector(".help-replay-btn")?.focus();
+}
+
+function closeHelpMenu({ restoreFocus = true } = {}) {
+  if (!isHelpMenuOpen()) return;
+  helpBackdropEl.classList.add("hidden");
+  helpMenuEl.classList.add("hidden");
+  btnHelp?.setAttribute("aria-expanded", "false");
+  if (restoreFocus) {
+    btnHelp?.focus();
+  }
+}
+
+btnHelp?.addEventListener("click", () => {
+  if (isHelpMenuOpen()) {
+    closeHelpMenu();
+  } else {
+    openHelpMenu();
+  }
+});
+
+window.addEventListener("resize", () => {
+  if (isHelpMenuOpen()) positionHelpMenu();
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && isHelpMenuOpen() && !tour.isActive()) {
+    closeHelpMenu();
+  }
 });
 
 state.subscribe(() => renderUI());
 syncViewToState();
+if (tour.shouldAutoStart()) {
+  tour.startTour();
+}

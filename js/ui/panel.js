@@ -138,12 +138,18 @@ export class SidePanelUI {
   }
 
   _renderQuestion(stage) {
-    this.containerEl.appendChild(this._createHeader(stage));
+    const card = document.createElement("div");
+    card.className = "question-card";
+
+    const header = this._createHeader(stage);
+    const heading = header.querySelector(".stage-heading");
+    if (heading) heading.tabIndex = -1;
+    card.appendChild(header);
 
     const prompt = document.createElement("p");
     prompt.className = "question-prompt";
     prompt.appendChild(renderRichText(stage.question.prompt));
-    this.containerEl.appendChild(prompt);
+    card.appendChild(prompt);
 
     const optionsList = document.createElement("div");
     optionsList.className = "options-list";
@@ -200,7 +206,7 @@ export class SidePanelUI {
       optionsList.appendChild(btn);
     });
 
-    this.containerEl.appendChild(optionsList);
+    card.appendChild(optionsList);
 
     if (selected) {
       const fb = document.createElement("div");
@@ -226,7 +232,7 @@ export class SidePanelUI {
         fb.appendChild(tradeoff);
       }
 
-      this.containerEl.appendChild(fb);
+      card.appendChild(fb);
 
       if (selected.correct) {
         const applyBtn = document.createElement("button");
@@ -234,9 +240,11 @@ export class SidePanelUI {
         applyBtn.className = "btn btn-primary btn-block";
         applyBtn.textContent = "Apply Fix to Architecture";
         applyBtn.addEventListener("click", () => this.handlers.onApplyFix());
-        this.containerEl.appendChild(applyBtn);
+        card.appendChild(applyBtn);
       }
     }
+
+    this.containerEl.appendChild(card);
   }
 
   _renderFixing(stage) {

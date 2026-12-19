@@ -25,6 +25,35 @@ export class SimulationState {
   constructor() {
     this.data = this._load();
     this.listeners = new Set();
+    this.paused = false;
+  }
+
+  pause() {
+    this.paused = true;
+  }
+
+  resume() {
+    this.paused = false;
+  }
+
+  isPaused() {
+    return this.paused;
+  }
+
+  hasSavedProgress() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return false;
+    } catch {
+      // Fall back to in-memory state check
+    }
+    const d = this.data;
+    return (
+      d.currentStage > 1 ||
+      d.completed.length > 0 ||
+      d.unlocked.length > 0 ||
+      d.phase !== PHASES.INTRO
+    );
   }
 
   subscribe(fn) {

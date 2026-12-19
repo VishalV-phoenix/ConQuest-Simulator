@@ -137,6 +137,10 @@ body {
   border: 1px solid var(--primary-soft);
 }
 
+.stage-label-short {
+  display: none;
+}
+
 .badge-count {
   display: inline-flex;
   align-items: center;
@@ -163,9 +167,15 @@ body {
   font-family: inherit;
   font-size: 13.5px;
   font-weight: 600;
+  line-height: 20px;
+  text-decoration: none;
   cursor: pointer;
   border: 1px solid transparent;
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-download .icon-download {
+  flex-shrink: 0;
 }
 
 .btn:focus-visible,
@@ -636,6 +646,7 @@ body {
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-sm);
   overflow: hidden;
+  scroll-margin-top: var(--sticky-offset, 0px);
 }
 
 .architecture-svg {
@@ -1152,6 +1163,23 @@ body {
   overflow-y: auto;
   flex: 1;
   min-height: 0;
+}
+
+.question-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  scroll-margin-top: var(--sticky-offset, 0px);
+}
+
+.question-card .stage-heading:focus {
+  outline: none;
+}
+
+.question-card .stage-heading:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 
 .stage-kicker {
@@ -1787,5 +1815,263 @@ body {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Tablet Header (700px - 1099px): icon-only Overview PDF so header stays one row */
+@media (min-width: 700px) and (max-width: 1099px) {
+  .topbar {
+    height: 60px;
+    padding: 0 16px;
+    flex-wrap: nowrap;
+    gap: 10px;
+  }
+
+  .topbar-brand {
+    min-width: 0;
+  }
+
+  .brand-title {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .topbar-controls {
+    gap: 8px;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+  }
+
+  .btn-download {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+  }
+
+  .btn-download .btn-download-label {
+    display: none;
+  }
+}
+
+/* Mobile Fixes (< 700px) */
+@media (max-width: 699px) {
+  :root {
+    --mobile-header-h: 52px;
+    --mobile-diagram-h: clamp(185px, 35dvh, 340px);
+    --sticky-offset: calc(var(--mobile-header-h) + var(--mobile-diagram-h) + 8px);
+  }
+
+  .topbar {
+    height: var(--mobile-header-h);
+    min-height: 0;
+    max-height: 56px;
+    padding: 4px max(10px, env(safe-area-inset-right, 0px)) 4px max(10px, env(safe-area-inset-left, 0px));
+    flex-wrap: nowrap;
+    gap: 6px;
+    z-index: 25;
+  }
+
+  .topbar-brand {
+    min-width: 0;
+    gap: 8px;
+  }
+
+  .brand-mark {
+    width: 36px;
+    height: 44px;
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .topbar-controls {
+    gap: 6px;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+  }
+
+  #btn-overview-pdf,
+  #btn-speed,
+  #btn-reset {
+    display: none;
+  }
+
+  .stage-label-long {
+    display: none;
+  }
+
+  .stage-label-short {
+    display: inline;
+  }
+
+  #stage-progress-label,
+  #btn-glossary,
+  #btn-help {
+    min-height: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  #stage-progress-label {
+    padding: 0 10px;
+    font-size: 13px;
+  }
+
+  #btn-glossary {
+    padding: 0 10px;
+    font-size: 13px;
+  }
+
+  .mobile-timeline-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px max(12px, env(safe-area-inset-right, 0px)) 6px max(12px, env(safe-area-inset-left, 0px));
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .mobile-stage-label {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+
+  .mobile-timeline-bar .select-input {
+    min-height: 36px;
+    padding: 5px 10px;
+    font-size: 13.5px;
+  }
+
+  .app-shell {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
+  .workspace,
+  .workspace.is-timeline-collapsed,
+  .workspace.is-side-collapsed,
+  .workspace.is-timeline-collapsed.is-side-collapsed {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    height: auto;
+    overflow: visible;
+    padding: 8px max(12px, env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+  }
+
+  .diagram-panel {
+    display: contents;
+  }
+
+  .diagram-canvas-wrap {
+    position: sticky;
+    top: var(--mobile-header-h);
+    height: var(--mobile-diagram-h);
+    min-height: 0;
+    flex: none;
+    z-index: 15;
+    background: #F1F5F9;
+    border-bottom: 1px solid var(--border-strong);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.10);
+  }
+
+  .architecture-svg {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .canvas-top-left {
+    top: 8px;
+    left: 8px;
+  }
+
+  .canvas-top-right {
+    top: 8px;
+    right: 8px;
+  }
+
+  .diagram-metrics-overlay {
+    font-size: 11px;
+    padding: 4px 7px;
+    gap: 4px 6px;
+    flex-wrap: wrap;
+    max-width: calc(100vw - 196px);
+  }
+
+  .camera-controls {
+    padding: 2px;
+  }
+
+  .btn-camera {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .btn-expand-panel {
+    min-height: 44px;
+  }
+
+  .minimap-wrap {
+    display: none;
+  }
+
+  .diagram-legend {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    justify-content: flex-start;
+    white-space: nowrap;
+    gap: 10px;
+    padding: 6px 10px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .diagram-legend .legend-item {
+    flex-shrink: 0;
+  }
+
+  .side-panel {
+    z-index: 1;
+  }
+
+  .side-panel .btn,
+  .crash-modal .btn,
+  .crash-modal .btn-icon,
+  .info-drawer .btn-icon,
+  .finale-modal .btn,
+  .finale-modal .btn-icon,
+  .side-panel .btn-icon,
+  .glossary-item {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  .option-btn {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 420px) {
+  .brand-title {
+    display: none;
   }
 }

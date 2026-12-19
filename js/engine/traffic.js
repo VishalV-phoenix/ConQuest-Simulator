@@ -29,6 +29,7 @@ export class TrafficSimulator {
 
     this.running = false;
     this.frozen = false;
+    this.paused = false;
     this.rate = 0; // req/s
     this.speed = 1; // 1x or 2x
     this.readRatio = 0.9; // 90% reads, 10% writes when replicas exist
@@ -66,6 +67,7 @@ export class TrafficSimulator {
     this.rate = rate;
     this.running = true;
     this.frozen = false;
+    this.paused = false;
     this._spawnAcc = 0;
     this._farSpawnAcc = 0;
     this._lastMetricsUpdate = 0;
@@ -130,9 +132,28 @@ export class TrafficSimulator {
     }
   }
 
+  pause() {
+    if (!this.running || this.paused) return;
+    this.paused = true;
+    if (this._rafId) {
+      cancelAnimationFrame(this._rafId);
+      this._rafId = null;
+    }
+  }
+
+  resume() {
+    if (!this.running || !this.paused) return;
+    this.paused = false;
+    this._lastFrame = performance.now();
+    if (!this.frozen && !this._rafId) {
+      this._loop(this._lastFrame);
+    }
+  }
+
   stop() {
     this.running = false;
     this.frozen = false;
+    this.paused = false;
     if (this._rafId) {
       cancelAnimationFrame(this._rafId);
       this._rafId = null;
@@ -168,7 +189,7 @@ export class TrafficSimulator {
   }
 
   _loop(now) {
-    if (!this.running || this.frozen) return;
+    if (!this.running || this.frozen || this.paused) return;
 
     const rawDt = Math.min(now - this._lastFrame, 100);
     this._lastFrame = now;

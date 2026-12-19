@@ -358,7 +358,7 @@ export class ArchitectureGraph {
   _syncViewportSize() {
     const container = this.svg.parentElement || this.svg;
     const W = Math.max(320, Math.round(container.clientWidth || this.svg.getBoundingClientRect().width || 1000));
-    const H = Math.max(240, Math.round(container.clientHeight || this.svg.getBoundingClientRect().height || 600));
+    const H = Math.max(180, Math.round(container.clientHeight || this.svg.getBoundingClientRect().height || 600));
     this._lastW = W;
     this._lastH = H;
 
