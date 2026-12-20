@@ -88,9 +88,17 @@ body {
 }
 
 .topbar-brand {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 12px;
+  text-decoration: none;
+  color: inherit;
+  border-radius: var(--radius-btn);
+}
+
+.topbar-brand:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 .brand-mark {
@@ -1875,7 +1883,8 @@ body {
   }
 
   .topbar-brand {
-    min-width: 0;
+    min-width: 44px;
+    min-height: 44px;
     gap: 8px;
   }
 

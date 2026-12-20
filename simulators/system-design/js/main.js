@@ -11,7 +11,8 @@ import { TimelineUI } from "./ui/timeline.js";
 
 const RUNNING_DURATION_MS = 4500;
 const FIXING_DURATION_MS = 2200;
-const PANEL_PREF_KEY = "sdsim.sidePanelHidden";
+const LEGACY_PANEL_PREF_KEY = "sdsim.sidePanelHidden";
+const PANEL_PREF_KEY = "cq.sd.sidePanelHidden";
 
 const state = new SimulationState();
 const svgEl = document.getElementById("architecture-svg");
@@ -576,6 +577,12 @@ btnExpandPanel?.addEventListener("click", () => {
 });
 
 try {
+  const legacyPanelPref = localStorage.getItem(LEGACY_PANEL_PREF_KEY);
+  const currentPanelPref = localStorage.getItem(PANEL_PREF_KEY);
+  if (legacyPanelPref !== null && currentPanelPref === null) {
+    localStorage.setItem(PANEL_PREF_KEY, legacyPanelPref);
+    localStorage.removeItem(LEGACY_PANEL_PREF_KEY);
+  }
   if (localStorage.getItem(PANEL_PREF_KEY) === "1") {
     setSidePanelHidden(true);
   }

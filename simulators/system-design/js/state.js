@@ -1,4 +1,18 @@
-const STORAGE_KEY = "sdsim.v1";
+const LEGACY_STORAGE_KEY = "sdsim.v1";
+const STORAGE_KEY = "cq.sd.v1";
+
+function migrateLegacyStorageKey(oldKey, newKey) {
+  try {
+    const oldVal = localStorage.getItem(oldKey);
+    const newVal = localStorage.getItem(newKey);
+    if (oldVal !== null && newVal === null) {
+      localStorage.setItem(newKey, oldVal);
+      localStorage.removeItem(oldKey);
+    }
+  } catch {
+    // Ignore storage access errors in restricted environments
+  }
+}
 
 export const PHASES = {
   INTRO: "INTRO",
@@ -91,12 +105,18 @@ export class SimulationState {
   }
 
   reset() {
-    localStorage.removeItem(STORAGE_KEY);
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(LEGACY_STORAGE_KEY);
+    } catch {
+      // Ignore storage access errors in restricted environments
+    }
     this.data = defaultState();
     for (const fn of this.listeners) fn(this.data);
   }
 
   _load() {
+    migrateLegacyStorageKey(LEGACY_STORAGE_KEY, STORAGE_KEY);
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return defaultState();

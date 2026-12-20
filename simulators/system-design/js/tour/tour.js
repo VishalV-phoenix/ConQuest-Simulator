@@ -99,7 +99,7 @@ function rectsOverlap(a, b) {
 function selectMascotSpec(step, cardRect, targetRect, placedEdge, isDocked) {
   if (isDocked || !targetRect) {
     return {
-      src: "assets/mascots/cloud_mascot.svg",
+      src: "/assets/mascots/cloud_mascot.svg",
       edge: isDocked ? "inline" : null,
       mirrored: false,
     };
@@ -107,7 +107,7 @@ function selectMascotSpec(step, cardRect, targetRect, placedEdge, isDocked) {
 
   if (step.pose === "eyes_open") {
     return {
-      src: "assets/mascots/cloud_eyes_open.svg",
+      src: "/assets/mascots/cloud_eyes_open.svg",
       edge: placedEdge || "top",
       mirrored: false,
     };
@@ -123,7 +123,7 @@ function selectMascotSpec(step, cardRect, targetRect, placedEdge, isDocked) {
 
   if (Math.abs(dy) <= Math.abs(dx) * TAN_30 && (dx !== 0 || dy !== 0)) {
     return {
-      src: dx >= 0 ? "assets/mascots/cloud_pointing_right.svg" : "assets/mascots/cloud_pointing_left.svg",
+      src: dx >= 0 ? "/assets/mascots/cloud_pointing_right.svg" : "/assets/mascots/cloud_pointing_left.svg",
       edge: placedEdge || (dx >= 0 ? "right" : "left"),
       mirrored: false,
     };
@@ -131,14 +131,14 @@ function selectMascotSpec(step, cardRect, targetRect, placedEdge, isDocked) {
 
   if (dy < 0) {
     return {
-      src: "assets/mascots/cloud_pointing_top_left.svg",
+      src: "/assets/mascots/cloud_pointing_top_left.svg",
       edge: placedEdge || "top",
       mirrored: dx > 0,
     };
   }
 
   return {
-    src: "assets/mascots/cloud_pointing_down_right.svg",
+    src: "/assets/mascots/cloud_pointing_down_right.svg",
     edge: placedEdge || "bottom",
     mirrored: dx < 0,
   };
