@@ -1736,6 +1736,26 @@ body {
   color: var(--text-muted);
 }
 
+.finale-crosslink {
+  padding: 12px 14px;
+  border-radius: var(--radius-btn);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.finale-link {
+  color: var(--primary);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.finale-link:hover,
+.finale-link:focus-visible {
+  text-decoration: underline;
+}
+
 @media (max-width: 720px) {
   .framework-grid {
     grid-template-columns: 1fr;

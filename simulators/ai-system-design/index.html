@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI System Design | ConQuest Simulator</title>
+  <meta name="description" content="Interactive AI system design simulator: grow a bare LLM call into a production app with RAG, memory, tools, guardrails, caching and evaluation across 18 stages." />
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <meta property="og:title" content="AI System Design | ConQuest Simulator" />
+  <meta property="og:description" content="Interactive AI system design simulator: grow a bare LLM call into a production app with RAG, memory, tools, guardrails, caching and evaluation across 18 stages." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="stylesheet" href="./css/styles.css?v=13" />
+  <link rel="stylesheet" href="./css/tour.css?v=5" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top navigation bar -->
+    <header class="topbar">
+      <a class="topbar-brand" href="/" title="Back to ConQuest home">
+        <span class="brand-mark" aria-hidden="true">AI</span>
+        <div>
+          <h1 class="brand-title">AI System Design Simulator</h1>
+        </div>
+      </a>
+
+      <div class="topbar-controls">
+        <a id="btn-overview-pdf"
+           class="btn btn-secondary btn-download"
+           href="/assets/downloads/ai_system_design_overview.pdf"
+           download="ConQuest-AI-System-Design-Overview.pdf"
+           data-tour="overview-pdf"
+           title="Download the AI System Design overview (PDF)"
+           aria-label="Download overview PDF">
+          <svg class="icon-download" width="16" height="16" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+               aria-hidden="true"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M5 21h14"/></svg>
+          <span class="btn-download-label">Overview PDF</span>
+        </a>
+
+        <span id="stage-progress-label" class="pill pill-blue"><span class="stage-label-long">Stage 1 of 18</span><span class="stage-label-short">1/18</span></span>
+
+        <button
+          id="btn-speed"
+          class="btn btn-secondary"
+          type="button"
+          title="Toggle simulation speed"
+          aria-pressed="false"
+        >
+          Speed: 1x
+        </button>
+
+        <button
+          id="btn-glossary"
+          class="btn btn-secondary"
+          type="button"
+          data-tour="glossary"
+        >
+          Glossary <span id="glossary-count" class="badge-count">0</span>
+        </button>
+
+        <button
+          id="btn-reset"
+          class="btn btn-ghost"
+          type="button"
+        >
+          Reset
+        </button>
+
+        <button
+          id="btn-help"
+          class="btn btn-secondary btn-help"
+          type="button"
+          data-tour="help"
+          aria-haspopup="menu"
+          aria-expanded="false"
+          aria-label="Help and tutorial"
+          title="Help and tutorial"
+        >
+          ?
+        </button>
+      </div>
+    </header>
+
+    <!-- Mobile stage bar (visible under 900px) -->
+    <div class="mobile-timeline-bar">
+      <label for="mobile-stage-select" class="mobile-stage-label">Stage</label>
+      <select id="mobile-stage-select" class="select-input"></select>
+    </div>
+
+    <!-- Main 3-column layout -->
+    <main id="workspace" class="workspace is-timeline-collapsed">
+      <!-- Left: Stage Timeline -->
+      <aside id="timeline-panel" class="timeline-panel" data-tour="stages" aria-label="Simulation stages">
+        <div class="panel-header timeline-header">
+          <h2 class="panel-title">Stages</h2>
+          <button
+            id="btn-toggle-timeline"
+            class="btn-icon btn-icon-sm"
+            type="button"
+            aria-expanded="false"
+            aria-controls="timeline-list"
+            aria-label="Expand stages list"
+            title="Expand stages list"
+          >
+            &raquo;
+          </button>
+        </div>
+        <ol id="timeline-list" class="timeline-list"></ol>
+      </aside>
+
+      <!-- Center: Architecture Diagram -->
+      <section class="diagram-panel" aria-label="Architecture diagram">
+        <div class="diagram-canvas-wrap" data-tour="diagram">
+          <div class="canvas-top-left">
+            <button
+              id="btn-expand-timeline"
+              class="btn-expand-stages"
+              type="button"
+              aria-label="Expand stages list"
+              title="Expand stages list"
+            >
+              &raquo; Stages
+            </button>
+            <div class="diagram-metrics-overlay" aria-live="polite">
+              <span class="overlay-metric">
+                <span class="overlay-label">Latency</span>
+                <span id="meter-latency" class="overlay-value">1.8 s</span>
+              </span>
+              <span class="overlay-sep" aria-hidden="true">&middot;</span>
+              <span class="overlay-metric">
+                <span class="overlay-label">Wrong answers</span>
+                <span id="meter-errors" class="overlay-value">20%</span>
+              </span>
+              <span class="overlay-sep" aria-hidden="true">&middot;</span>
+              <span class="overlay-metric overlay-metric-cost" title="Illustrative cost estimate">
+                <span class="overlay-label">Cost/day</span>
+                <span id="meter-cost" class="overlay-value">$270*</span>
+              </span>
+            </div>
+          </div>
+          <div class="canvas-top-right">
+            <div class="camera-controls" role="group" aria-label="Diagram camera controls">
+              <button
+                id="btn-pan-left"
+                class="btn-camera"
+                type="button"
+                aria-label="Pan diagram left"
+                title="Pan left"
+              >
+                &#9664;
+              </button>
+              <button
+                id="btn-pan-right"
+                class="btn-camera"
+                type="button"
+                aria-label="Pan diagram right"
+                title="Pan right"
+              >
+                &#9654;
+              </button>
+              <button
+                id="btn-fit-all"
+                class="btn-camera btn-camera-text"
+                type="button"
+                data-tour="fit-all"
+                aria-pressed="false"
+                title="Fit entire architecture in view"
+              >
+                Fit all
+              </button>
+            </div>
+            <button
+              id="btn-expand-panel"
+              class="btn-expand-panel hidden"
+              type="button"
+              aria-label="Show stage guide panel"
+              title="Show stage guide panel"
+            >
+              Show panel
+            </button>
+          </div>
+          <svg
+            id="architecture-svg"
+            class="architecture-svg"
+            viewBox="0 0 1000 600"
+            role="img"
+            aria-label="System architecture diagram"
+          >
+            <defs>
+              <pattern id="dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+                <circle cx="12" cy="12" r="1.2" fill="#CBD5E1" />
+              </pattern>
+              <marker
+                id="arrow-default"
+                viewBox="0 0 10 10"
+                refX="8"
+                refY="5"
+                markerUnits="userSpaceOnUse"
+                markerWidth="7"
+                markerHeight="7"
+                orient="auto-start-reverse"
+              >
+                <path d="M 0 1 L 8 5 L 0 9 z" fill="#64748B" />
+              </marker>
+              <marker
+                id="arrow-active"
+                viewBox="0 0 10 10"
+                refX="8"
+                refY="5"
+                markerUnits="userSpaceOnUse"
+                markerWidth="7"
+                markerHeight="7"
+                orient="auto-start-reverse"
+              >
+                <path d="M 0 1 L 8 5 L 0 9 z" fill="#2563EB" />
+              </marker>
+            </defs>
+
+            <rect id="svg-grid-bg" x="0" y="0" width="1000" height="600" fill="url(#dot-grid)" />
+            <g id="camera" class="diagram-camera">
+              <g id="svg-edges"></g>
+              <g id="svg-dots"></g>
+              <g id="svg-nodes"></g>
+            </g>
+          </svg>
+        </div>
+
+        <div class="diagram-legend" data-tour="legend">
+          <span class="legend-item"><span class="dot-sample dot-blue"></span>Question</span>
+          <span class="legend-item"><span class="dot-sample dot-green"></span>Grounded</span>
+          <span class="legend-item"><span class="dot-sample dot-red"></span>Wrong</span>
+          <span class="legend-item"><span class="dot-sample dot-amber"></span>Bad format</span>
+          <span class="legend-item"><span class="dot-sample dot-teal"></span>Cached</span>
+          <span class="legend-item"><span class="dot-sample dot-grey"></span>Blocked</span>
+          <span class="legend-item"><span class="dot-sample dot-purple"></span>Ingestion</span>
+        </div>
+
+        <div id="minimap-wrap" class="minimap-wrap" data-tour="minimap" aria-label="Architecture mini-map">
+          <svg id="diagram-minimap" class="diagram-minimap" role="img" aria-label="Full system overview"></svg>
+        </div>
+      </section>
+
+      <!-- Right: Stage Controls, Question & Concepts -->
+      <aside id="side-panel" class="side-panel" data-tour="panel" aria-label="Stage guide and interactive controls">
+        <div class="side-panel-header">
+          <span class="panel-title">Stage Guide</span>
+          <button
+            id="btn-toggle-panel"
+            class="btn-icon btn-icon-sm"
+            type="button"
+            aria-expanded="true"
+            aria-controls="side-panel"
+            aria-label="Hide stage guide panel"
+            title="Hide panel"
+          >
+            Hide
+          </button>
+        </div>
+        <div id="side-panel-content" class="side-panel-content"></div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Centered Blurred Crash / Error Modal -->
+  <div id="crash-modal-backdrop" class="crash-modal-backdrop hidden">
+    <div
+      id="crash-modal"
+      class="crash-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="crash-modal-title"
+    >
+      <div class="crash-modal-top">
+        <span class="crash-badge">Error</span>
+        <button
+          id="btn-close-crash-modal"
+          class="btn-icon"
+          type="button"
+          aria-label="Close error popup"
+        >
+          &times;
+        </button>
+      </div>
+      <h3 id="crash-modal-title" class="crash-modal-title"></h3>
+      <p id="crash-modal-text" class="crash-modal-text"></p>
+      <div class="crash-modal-actions">
+        <button id="btn-crash-inspect" class="btn btn-secondary" type="button">
+          Inspect Architecture
+        </button>
+        <button id="btn-crash-fix" class="btn btn-primary" type="button">
+          Choose a Fix
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Finale Architecture Recap Modal -->
+  <div id="finale-modal-backdrop" class="crash-modal-backdrop hidden">
+    <div
+      id="finale-modal"
+      class="finale-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="finale-modal-title"
+    >
+      <div class="finale-modal-header">
+        <div>
+          <span class="pill pill-blue">All 18 Stages Complete</span>
+          <h3 id="finale-modal-title" class="finale-modal-title">Full Architecture Recap</h3>
+        </div>
+        <button
+          id="btn-close-finale"
+          class="btn-icon"
+          type="button"
+          aria-label="Close recap"
+        >
+          &times;
+        </button>
+      </div>
+      <div id="finale-modal-body" class="finale-modal-body"></div>
+      <div class="crash-modal-actions">
+        <button id="btn-finale-back" class="btn btn-primary" type="button">
+          Back to Architecture
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Info Drawer for Concept Cards & Glossary -->
+  <div id="drawer-backdrop" class="drawer-backdrop hidden"></div>
+  <aside
+    id="info-drawer"
+    class="info-drawer hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="drawer-title"
+  >
+    <div class="drawer-header">
+      <h2 id="drawer-title" class="drawer-title">Concept</h2>
+      <button id="btn-close-drawer" class="btn-icon" type="button" aria-label="Close drawer">
+        &times;
+      </button>
+    </div>
+    <div id="drawer-body" class="drawer-body"></div>
+  </aside>
+
+  <script type="module" src="./js/main.js?v=15"></script>
+</body>
+</html>

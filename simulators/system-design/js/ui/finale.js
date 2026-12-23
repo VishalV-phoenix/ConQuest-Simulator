@@ -140,6 +140,18 @@ export class FinaleModal {
     }
     this.bodyEl.appendChild(grid);
 
+    const crossLink = document.createElement("div");
+    crossLink.className = "finale-crosslink";
+    const crossText = document.createElement("span");
+    crossText.textContent = "Next: ";
+    const link = document.createElement("a");
+    link.className = "finale-link";
+    link.href = "/simulators/ai-system-design/";
+    link.textContent = "AI System Design";
+    crossLink.appendChild(crossText);
+    crossLink.appendChild(link);
+    this.bodyEl.appendChild(crossLink);
+
     this.backdropEl.classList.remove("hidden");
     this.closeBtn?.focus();
   }

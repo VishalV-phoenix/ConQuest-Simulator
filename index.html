@@ -4,18 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>ConQuest Simulator | Learn system design by fixing what breaks</title>
-  <meta name="description" content="Interactive simulators where you watch real systems break, pick the fix, and learn the concepts." />
+  <meta name="description" content="Interactive simulators for system design and AI system design: watch real systems break, pick the fix, and learn the concepts." />
   <meta name="theme-color" content="#0B1F5C" />
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
   <meta property="og:title" content="ConQuest Simulator | Learn system design by fixing what breaks" />
-  <meta property="og:description" content="Interactive simulators where you watch real systems break, pick the fix, and learn the concepts." />
+  <meta property="og:description" content="Interactive simulators for system design and AI system design: watch real systems break, pick the fix, and learn the concepts." />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
-  <!-- TODO: add full production URLs when deployed:
-  <meta property="og:url" content="https://YOUR-DOMAIN/" />
-  <meta property="og:image" content="https://YOUR-DOMAIN/assets/og-image.png" />
-  <meta name="twitter:image" content="https://YOUR-DOMAIN/assets/og-image.png" />
-  -->
   <link rel="stylesheet" href="/css/hub.css" />
 </head>
 <body>
@@ -31,14 +26,10 @@
       <nav class="header-nav" aria-label="Primary navigation">
         <a class="nav-link" href="#simulators">Simulators</a>
         <a class="nav-link" href="#how">How it works</a>
-        <a
-          class="nav-link"
-          href="/assets/downloads/system_design_overview.pdf"
-          download="ConQuest-System-Design-Overview.pdf"
-        >Overview PDF</a>
+        <a class="nav-link" href="#pdfs">Overview PDFs</a>
       </nav>
 
-      <a class="btn-header-cta" href="/simulators/system-design/">Start learning</a>
+      <a class="btn-header-cta" href="#simulators">Start learning</a>
     </div>
   </header>
 
@@ -60,20 +51,13 @@
             </svg>
           </a>
 
-          <button class="btn-hero-soon" type="button" disabled aria-disabled="true">
+          <a class="btn-hero-primary" href="/simulators/ai-system-design/">
             <span>AI System Design</span>
-            <span class="soon-badge">Soon</span>
-          </button>
-
-          <button class="btn-hero-soon" type="button" disabled aria-disabled="true">
-            <span>Operating Systems</span>
-            <span class="soon-badge">Soon</span>
-          </button>
-
-          <button class="btn-hero-soon" type="button" disabled aria-disabled="true">
-            <span>DBMS</span>
-            <span class="soon-badge">Soon</span>
-          </button>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14" />
+              <path d="m12 5 7 7-7 7" />
+            </svg>
+          </a>
         </div>
       </div>
       <div class="hero-fade" aria-hidden="true"></div>
@@ -84,28 +68,52 @@
         <h2 id="simulators-heading" class="section-heading">Choose a simulator</h2>
 
         <div class="sim-grid">
-          <article class="sim-card">
+          <article class="sim-card sim-card-has-preview">
             <div class="sim-card-top">
               <h3 class="sim-card-title">Traditional System Design</h3>
               <span class="badge badge-live">Live</span>
             </div>
             <p class="sim-card-copy">
-              Start with one server and scale it up. At every stage something breaks, you choose the fix, and the architecture grows.
+              Scale one server, fixing what breaks at each stage.
             </p>
+            <div class="sim-card-preview" aria-hidden="true">
+              <img
+                src="/assets/preview/traditional_sys.webp"
+                alt=""
+                width="1752"
+                height="897"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
             <div class="sim-card-foot">
               <span class="sim-card-meta">13 stages</span>
               <a class="btn-primary-blue" href="/simulators/system-design/">Start</a>
             </div>
           </article>
 
-          <article class="sim-card sim-card-muted">
+          <article class="sim-card sim-card-has-preview">
             <div class="sim-card-top">
               <h3 class="sim-card-title">AI System Design</h3>
-              <span class="badge badge-soon">Coming soon</span>
+              <span class="badge badge-live">Live</span>
             </div>
             <p class="sim-card-copy">
-              Design LLM and ML systems: retrieval, serving, evaluation and scale.
+              Grow a bare model call into a full LLM app.
             </p>
+            <div class="sim-card-preview" aria-hidden="true">
+              <img
+                src="/assets/preview/ai_sys.webp"
+                alt=""
+                width="1774"
+                height="887"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+            <div class="sim-card-foot">
+              <span class="sim-card-meta">18 stages</span>
+              <a class="btn-primary-blue" href="/simulators/ai-system-design/">Start</a>
+            </div>
           </article>
 
           <article class="sim-card sim-card-muted">
@@ -157,18 +165,71 @@
       </div>
     </section>
 
-    <section class="section section-pdf" aria-labelledby="pdf-heading">
+    <section id="pdfs" class="section section-pdf" aria-labelledby="pdf-heading">
       <div class="container">
         <div class="pdf-strip">
           <div>
-            <h2 id="pdf-heading" class="pdf-title">Free overview PDF</h2>
-            <p class="pdf-copy">Every concept from the simulator in a few pages.</p>
+            <h2 id="pdf-heading" class="pdf-title">Free overview PDFs</h2>
+            <p class="pdf-copy">Every concept from both simulators in a few pages.</p>
           </div>
-          <a
-            class="btn-primary-blue"
-            href="/assets/downloads/system_design_overview.pdf"
-            download="ConQuest-System-Design-Overview.pdf"
-          >Download PDF</a>
+          <div class="pdf-actions">
+            <a
+              class="btn-secondary-pdf"
+              href="/assets/downloads/system_design_overview.pdf"
+              download="ConQuest-System-Design-Overview.pdf"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3v12" />
+                <path d="M7 11l5 5 5-5" />
+                <path d="M5 21h14" />
+              </svg>
+              <span>System Design overview</span>
+            </a>
+            <a
+              class="btn-secondary-pdf"
+              href="/assets/downloads/ai_system_design_overview.pdf"
+              download="ConQuest-AI-System-Design-Overview.pdf"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3v12" />
+                <path d="M7 11l5 5 5-5" />
+                <path d="M5 21h14" />
+              </svg>
+              <span>AI System Design overview</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="faq" class="section section-faq" aria-labelledby="faq-heading">
+      <div class="container">
+        <h2 id="faq-heading" class="section-heading">Frequently asked questions</h2>
+
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary class="faq-question">Who is this for?</summary>
+            <p class="faq-answer">Software engineers, AI/ML builders, students, and anyone preparing for system design interviews who wants to see how real systems break and scale step by step.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-question">Do I need to know system design already?</summary>
+            <p class="faq-answer">No. Both simulators start from the simplest baseline (one server or a bare model call) and explain each concept with inline cards as problems appear.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-question">Is it free, and do I need an account?</summary>
+            <p class="faq-answer">Yes, everything is free with no account, login, or trackers. Both simulators and the overview PDFs work directly in your browser.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-question">Is my progress saved?</summary>
+            <p class="faq-answer">Yes, in this browser on this device. It stays until you press Reset or clear your browser's site data. It doesn't sync to other devices.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-question">Does it work on a phone?</summary>
+            <p class="faq-answer">Yes. Both simulators adapt to mobile screens with a sticky diagram, pan and Fit all controls, and touch-friendly buttons.</p>
+          </details>
         </div>
       </div>
     </section>
@@ -177,6 +238,10 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <p class="footer-copy">&copy; 2026 ConQuest Simulator</p>
+      <p class="footer-feedback">
+        Found a bug or want to suggest a stage? Email
+        <a href="mailto:vishalv6010@gmail.com?subject=ConQuest%20Simulator%20feedback">vishalv6010@gmail.com</a>
+      </p>
       <p class="footer-links">
         <span>Built by Vishal V.</span>
         <a href="https://github.com/VishalV-phoenix" target="_blank" rel="noopener noreferrer">GitHub</a>
