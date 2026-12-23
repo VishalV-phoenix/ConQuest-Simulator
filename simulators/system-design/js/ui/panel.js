@@ -1,6 +1,6 @@
 import { concepts } from "../data/concepts.js";
-import { PHASES } from "../state.js";
-import { renderRichText } from "./infoDrawer.js";
+import { PHASES } from "/shared/js/state.js?v=1";
+import { renderRichText } from "/shared/js/ui/infoDrawer.js?v=1";
 import { renderStageWidget } from "./widgets.js";
 
 const OPTION_LETTERS = ["A", "B", "C", "D"];
@@ -72,7 +72,7 @@ export class SidePanelUI {
     if (subtitleText) {
       const p = document.createElement("p");
       p.className = "stage-copy";
-      p.appendChild(renderRichText(subtitleText));
+      p.appendChild(renderRichText(subtitleText, concepts));
       header.appendChild(p);
     }
 
@@ -119,7 +119,7 @@ export class SidePanelUI {
     const strong = document.createElement("strong");
     strong.textContent = stage.incident.title;
     const body = document.createElement("span");
-    body.appendChild(renderRichText(stage.incident.text));
+    body.appendChild(renderRichText(stage.incident.text, concepts));
     alert.appendChild(strong);
     alert.appendChild(body);
     this.containerEl.appendChild(alert);
@@ -148,7 +148,7 @@ export class SidePanelUI {
 
     const prompt = document.createElement("p");
     prompt.className = "question-prompt";
-    prompt.appendChild(renderRichText(stage.question.prompt));
+    prompt.appendChild(renderRichText(stage.question.prompt, concepts));
     card.appendChild(prompt);
 
     const optionsList = document.createElement("div");
@@ -179,7 +179,7 @@ export class SidePanelUI {
       letter.textContent = OPTION_LETTERS[idx] || String(idx + 1);
 
       const textSpan = document.createElement("span");
-      textSpan.appendChild(renderRichText(opt.text));
+      textSpan.appendChild(renderRichText(opt.text, concepts));
 
       btn.appendChild(letter);
       btn.appendChild(textSpan);
@@ -217,7 +217,7 @@ export class SidePanelUI {
       title.textContent = selected.correct ? "Correct architecture fix" : "Not quite — try again";
 
       const exp = document.createElement("div");
-      exp.appendChild(renderRichText(selected.explanation));
+      exp.appendChild(renderRichText(selected.explanation, concepts));
 
       fb.appendChild(title);
       fb.appendChild(exp);
@@ -228,7 +228,7 @@ export class SidePanelUI {
         const label = document.createElement("strong");
         label.textContent = "Trade-off: ";
         tradeoff.appendChild(label);
-        tradeoff.appendChild(renderRichText(selected.tradeoff));
+        tradeoff.appendChild(renderRichText(selected.tradeoff, concepts));
         fb.appendChild(tradeoff);
       }
 
@@ -252,7 +252,7 @@ export class SidePanelUI {
 
     const box = document.createElement("div");
     box.className = "info-box";
-    box.appendChild(renderRichText(stage.fixSummary));
+    box.appendChild(renderRichText(stage.fixSummary, concepts));
     this.containerEl.appendChild(box);
   }
 
@@ -261,7 +261,7 @@ export class SidePanelUI {
 
     const box = document.createElement("div");
     box.className = "info-box";
-    box.appendChild(renderRichText(stage.fixSummary));
+    box.appendChild(renderRichText(stage.fixSummary, concepts));
     this.containerEl.appendChild(box);
 
     if (stage.widget) {
@@ -310,7 +310,7 @@ export class SidePanelUI {
     const strong = document.createElement("strong");
     strong.textContent = stage.incident.title;
     const body = document.createElement("span");
-    body.appendChild(renderRichText(stage.incident.text));
+    body.appendChild(renderRichText(stage.incident.text, concepts));
     alert.appendChild(strong);
     alert.appendChild(body);
     this.containerEl.appendChild(alert);
@@ -323,10 +323,10 @@ export class SidePanelUI {
       title.className = "feedback-title";
       title.textContent = "Solution";
       const text = document.createElement("div");
-      text.appendChild(renderRichText(correctOpt.text));
+      text.appendChild(renderRichText(correctOpt.text, concepts));
       const exp = document.createElement("div");
       exp.style.marginTop = "6px";
-      exp.appendChild(renderRichText(correctOpt.explanation));
+      exp.appendChild(renderRichText(correctOpt.explanation, concepts));
       fb.appendChild(title);
       fb.appendChild(text);
       fb.appendChild(exp);

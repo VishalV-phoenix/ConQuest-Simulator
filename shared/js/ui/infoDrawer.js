@@ -1,10 +1,8 @@
-import { concepts } from "../data/concepts.js?v=5";
-
 /**
  * Renders text containing {{term-id}} markers into a DocumentFragment
  * with underlined terms and clickable ⓘ buttons.
  */
-export function renderRichText(text) {
+export function renderRichText(text, concepts = {}) {
   const frag = document.createDocumentFragment();
   if (!text) return frag;
 
@@ -54,13 +52,16 @@ export function renderRichText(text) {
 }
 
 export class InfoDrawer {
-  constructor() {
+  constructor(concepts = {}) {
+    this.concepts = concepts;
     this.drawer = document.getElementById("info-drawer");
     this.backdrop = document.getElementById("drawer-backdrop");
     this.titleEl = document.getElementById("drawer-title");
     this.bodyEl = document.getElementById("drawer-body");
     this.closeBtn = document.getElementById("btn-close-drawer");
     this._lastFocus = null;
+    this._glossaryQuery = "";
+    this._isGlossaryOpen = false;
 
     this.closeBtn.addEventListener("click", () => this.close());
     this.backdrop.addEventListener("click", () => this.close());
@@ -72,10 +73,12 @@ export class InfoDrawer {
   }
 
   openConcept(conceptId) {
-    const concept = concepts[conceptId];
+    const concept = this.concepts[conceptId];
     if (!concept) return;
 
     this._rememberFocus();
+    this._isGlossaryOpen = false;
+    this._glossaryQuery = "";
     this.titleEl.textContent = concept.term;
     this.bodyEl.innerHTML = "";
 
@@ -89,7 +92,7 @@ export class InfoDrawer {
 
     if (Array.isArray(concept.vs) && concept.vs.length) {
       for (const pair of concept.vs) {
-        const otherTerm = concepts[pair.with]?.term || pair.with;
+        const otherTerm = this.concepts[pair.with]?.term || pair.with;
         this._addSection(`Vs ${otherTerm}`, pair.diff);
       }
     }
@@ -116,7 +119,7 @@ export class InfoDrawer {
       chips.className = "related-chips";
 
       for (const relId of concept.related) {
-        const rel = concepts[relId];
+        const rel = this.concepts[relId];
         if (!rel) continue;
         const btn = document.createElement("button");
         btn.type = "button";
@@ -135,6 +138,11 @@ export class InfoDrawer {
   }
 
   openGlossary(unlockedIds = []) {
+    const wasOpenGlossary = this._isGlossaryOpen && !this.drawer.classList.contains("hidden");
+    if (!wasOpenGlossary) {
+      this._glossaryQuery = "";
+    }
+    this._isGlossaryOpen = true;
     this._rememberFocus();
     this.titleEl.textContent = "Glossary";
     this.bodyEl.innerHTML = "";
@@ -149,11 +157,19 @@ export class InfoDrawer {
       return;
     }
 
+    const searchLabel = document.createElement("label");
+    searchLabel.className = "sr-only";
+    searchLabel.htmlFor = "glossary-search";
+    searchLabel.textContent = "Search unlocked concepts";
+    this.bodyEl.appendChild(searchLabel);
+
     const search = document.createElement("input");
+    search.id = "glossary-search";
     search.type = "search";
     search.className = "search-input";
     search.placeholder = "Search unlocked concepts...";
     search.setAttribute("aria-label", "Search unlocked concepts");
+    search.value = this._glossaryQuery;
     this.bodyEl.appendChild(search);
 
     const listEl = document.createElement("div");
@@ -165,20 +181,29 @@ export class InfoDrawer {
     const renderList = (query) => {
       listEl.innerHTML = "";
       const q = query.trim().toLowerCase();
-      const items = unlockedIds
-        .map((id) => ({ id, ...concepts[id] }))
-        .filter((c) => c.term)
-        .filter(
-          (c) =>
-            !q ||
-            c.term.toLowerCase().includes(q) ||
-            c.what.toLowerCase().includes(q)
-        );
+      const baseItems = unlockedIds
+        .map((id, idx) => ({ id, idx, ...this.concepts[id] }))
+        .filter((c) => c.term);
+
+      const items = !q
+        ? baseItems
+        : baseItems
+            .map((c) => {
+              const termLower = c.term.toLowerCase();
+              const whatLower = (c.what || "").toLowerCase();
+              let rank = -1;
+              if (termLower.startsWith(q)) rank = 0;
+              else if (termLower.includes(q)) rank = 1;
+              else if (whatLower.includes(q)) rank = 2;
+              return { ...c, rank };
+            })
+            .filter((c) => c.rank >= 0)
+            .sort((a, b) => a.rank - b.rank || a.idx - b.idx);
 
       if (!items.length) {
         const none = document.createElement("p");
         none.className = "stage-copy";
-        none.textContent = "No matching unlocked concepts.";
+        none.textContent = "No matching concepts";
         listEl.appendChild(none);
         return;
       }
@@ -204,13 +229,30 @@ export class InfoDrawer {
       }
     };
 
-    search.addEventListener("input", () => renderList(search.value));
-    renderList("");
+    const syncQuery = () => {
+      this._glossaryQuery = search.value;
+      renderList(this._glossaryQuery);
+    };
+
+    search.addEventListener("input", syncQuery);
+    search.addEventListener("search", syncQuery);
+    search.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") {
+        e.stopPropagation();
+      }
+    });
+    renderList(this._glossaryQuery);
     this._show();
     search.focus();
+    if (this._glossaryQuery) {
+      const len = search.value.length;
+      search.setSelectionRange(len, len);
+    }
   }
 
   close() {
+    this._isGlossaryOpen = false;
+    this._glossaryQuery = "";
     this.drawer.classList.add("hidden");
     this.backdrop.classList.add("hidden");
     if (this._lastFocus && typeof this._lastFocus.focus === "function") {

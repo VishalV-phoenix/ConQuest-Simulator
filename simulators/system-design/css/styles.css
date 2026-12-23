@@ -1173,6 +1173,10 @@ body {
   min-height: 0;
 }
 
+.side-panel-content > * {
+  flex-shrink: 0;
+}
+
 .question-card {
   display: flex;
   flex-direction: column;
@@ -1372,9 +1376,6 @@ body {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-height: 360px;
-  overflow-y: auto;
-  padding-right: 2px;
 }
 
 .learn-card {
@@ -1408,6 +1409,22 @@ body {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+@media (min-width: 1100px) {
+  .side-panel-content {
+    scroll-padding-bottom: 124px;
+  }
+
+  .panel-actions {
+    position: sticky;
+    bottom: -18px;
+    margin: auto -16px -18px;
+    padding: 12px 16px 16px;
+    background: var(--bg-surface);
+    border-top: 1px solid var(--border);
+    z-index: 2;
+  }
 }
 
 /* Interactive Stage Widgets (e.g. Hash Ring) */

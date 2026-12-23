@@ -1,5 +1,3 @@
-import { TOUR_STEPS } from "./tour-steps.js";
-
 const DEFAULT_STORAGE_KEY = "cq.sd.tourSeen";
 const VIEWPORT_PAD = 12;
 const RING_PAD = 4;
@@ -150,6 +148,7 @@ export function initTour(deps = {}) {
   if (controller) return controller;
 
   const storageKey = deps.storageKey || DEFAULT_STORAGE_KEY;
+  const allSteps = Array.isArray(deps.steps) ? deps.steps : [];
   let memorySeen = false;
   let active = false;
   let activeProfile = null;
@@ -259,7 +258,7 @@ export function initTour(deps = {}) {
   }
 
   function filterStepsForProfile(profile) {
-    const candidates = TOUR_STEPS.filter((s) => s.profiles.includes(profile));
+    const candidates = allSteps.filter((s) => s.profiles.includes(profile));
     return candidates.filter((step) => {
       if (!step.target) return true;
       const direct = document.querySelector(`[data-tour="${step.target}"]`);

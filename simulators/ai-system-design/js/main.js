@@ -1,19 +1,23 @@
+import { concepts } from "./data/concepts.js?v=5";
 import { stages } from "./data/stages.js?v=12";
 import { effects } from "./engine/effects.js?v=11";
 import { ArchitectureGraph, buildTopology } from "./engine/graph.js?v=15";
 import { TrafficSimulator } from "./engine/traffic.js?v=13";
-import { PHASES, SimulationState } from "./state.js?v=3";
-import { initTour } from "./tour/tour.js?v=12";
-import { InfoDrawer } from "./ui/infoDrawer.js?v=11";
+import { PHASES, SimulationState } from "/shared/js/state.js?v=1";
+import { initTour } from "/shared/js/tour/tour.js?v=1";
+import { TOUR_STEPS } from "./tour/tour-steps.js";
+import { InfoDrawer } from "/shared/js/ui/infoDrawer.js?v=1";
 import { FinaleModal } from "./ui/finale.js?v=11";
-import { SidePanelUI } from "./ui/panel.js?v=12";
-import { TimelineUI } from "./ui/timeline.js?v=3";
+import { SidePanelUI } from "./ui/panel.js?v=15";
+import { TimelineUI } from "/shared/js/ui/timeline.js?v=1";
 
 const RUNNING_DURATION_MS = 4500;
 const FIXING_DURATION_MS = 2200;
 const PANEL_PREF_KEY = "cq.ai.sidePanelHidden";
 
-const state = new SimulationState();
+const state = new SimulationState({
+  storageKey: "cq.ai.v1"
+});
 const svgEl = document.getElementById("architecture-svg");
 const minimapEl = document.getElementById("diagram-minimap");
 const dotsLayer = document.getElementById("svg-dots");
@@ -136,7 +140,7 @@ const graph = new ArchitectureGraph(svgEl, {
   onGeometryFrame: () => simulator?.syncDotsToUpdatedPaths()
 });
 const simulator = new TrafficSimulator(graph, dotsLayer, updateMeters);
-const drawer = new InfoDrawer();
+const drawer = new InfoDrawer(concepts);
 
 function getStage(id) {
   return stages.find((s) => s.id === id) || stages[0];
@@ -650,6 +654,8 @@ btnGlossary.addEventListener("click", () => {
 btnReset.addEventListener("click", confirmReset);
 
 const tour = initTour({
+  steps: TOUR_STEPS,
+  storageKey: "cq.ai.tourSeen",
   pauseSim,
   resumeSim,
   hasSavedProgress: () => state.hasSavedProgress(),

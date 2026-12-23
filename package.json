@@ -1,0 +1,13 @@
+{
+  "name": "conquest-simulator",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:unit": "node --import ./tests/shared-loader.mjs --test tests/data-integrity.test.mjs tests/state.test.mjs tests/labs-math.test.mjs",
+    "test:e2e": "playwright test",
+    "test": "npm run test:unit && npm run test:e2e"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  }
+}

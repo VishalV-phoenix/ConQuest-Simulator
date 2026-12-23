@@ -1,4 +1,15 @@
-const STORAGE_KEY = "cq.ai.v1";
+function migrateLegacyStorageKey(oldKey, newKey) {
+  try {
+    const oldVal = localStorage.getItem(oldKey);
+    const newVal = localStorage.getItem(newKey);
+    if (oldVal !== null && newVal === null) {
+      localStorage.setItem(newKey, oldVal);
+      localStorage.removeItem(oldKey);
+    }
+  } catch {
+    // Ignore storage access errors in restricted environments
+  }
+}
 
 export const PHASES = {
   INTRO: "INTRO",
@@ -22,7 +33,9 @@ function defaultState() {
 }
 
 export class SimulationState {
-  constructor() {
+  constructor({ storageKey, legacyStorageKey = null } = {}) {
+    this.storageKey = storageKey;
+    this.legacyStorageKey = legacyStorageKey;
     this.data = this._load();
     this.listeners = new Set();
     this.paused = false;
@@ -42,7 +55,7 @@ export class SimulationState {
 
   hasSavedProgress() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = this.storageKey ? localStorage.getItem(this.storageKey) : null;
       if (!raw) return false;
     } catch {
       // Fall back to in-memory state check
@@ -92,7 +105,8 @@ export class SimulationState {
 
   reset() {
     try {
-      localStorage.removeItem(STORAGE_KEY);
+      if (this.storageKey) localStorage.removeItem(this.storageKey);
+      if (this.legacyStorageKey) localStorage.removeItem(this.legacyStorageKey);
     } catch {
       // Ignore storage access errors in restricted environments
     }
@@ -101,8 +115,11 @@ export class SimulationState {
   }
 
   _load() {
+    if (this.legacyStorageKey && this.storageKey) {
+      migrateLegacyStorageKey(this.legacyStorageKey, this.storageKey);
+    }
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = this.storageKey ? localStorage.getItem(this.storageKey) : null;
       if (!raw) return defaultState();
       const parsed = JSON.parse(raw);
       const base = defaultState();
@@ -126,8 +143,9 @@ export class SimulationState {
   }
 
   _save() {
+    if (!this.storageKey) return;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.data));
+      localStorage.setItem(this.storageKey, JSON.stringify(this.data));
     } catch {
       // Ignore storage quota errors in restricted environments
     }
