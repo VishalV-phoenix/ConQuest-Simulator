@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DBMS Simulator | ConQuest Simulator</title>
+  <meta name="description" content="Interactive DBMS simulator: step through transactions, crashes, isolation anomalies, schedules, locks, recovery and normalization." />
+  <link rel="icon" href="/assets/favicon-32.png?v=2" type="image/png" sizes="32x32" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=2" sizes="180x180" />
+  <meta property="og:title" content="DBMS Simulator | ConQuest Simulator" />
+  <meta property="og:description" content="Interactive DBMS simulator: step through transactions, crashes, isolation anomalies, schedules, locks, recovery and normalization." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script>
+    (function(){
+      try{
+        var t=localStorage.getItem("cq.theme");
+        if(t!=="light"&&t!=="dark"){t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}
+        document.documentElement.dataset.theme=t;
+        document.documentElement.style.colorScheme=t;
+      }catch(e){
+        var d=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
+        document.documentElement.dataset.theme=d;
+        document.documentElement.style.colorScheme=d;
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="./css/dbms.css?v=14" />
+  <link rel="stylesheet" href="/shared/css/tour.css?v=3" />
+</head>
+<body>
+  <div class="dbms-shell">
+    <header class="topbar">
+      <a class="topbar-brand" href="/" title="Back to ConQuest home">
+        <span class="brand-mark" aria-hidden="true">DB</span>
+        <div>
+          <h1 class="brand-title">DBMS Simulator</h1>
+        </div>
+      </a>
+
+      <div class="topbar-controls">
+        <a id="btn-overview-pdf"
+           class="btn btn-secondary btn-download"
+           href="/assets/downloads/dbms_overview.pdf"
+           download="ConQuest-DBMS-Overview.pdf"
+           title="Download the DBMS overview (PDF)"
+           aria-label="Download overview PDF">
+          <svg class="icon-download" width="16" height="16" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+               aria-hidden="true"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M5 21h14"/></svg>
+          <span class="btn-download-label">Overview PDF</span>
+        </a>
+
+        <div class="labs-menu-wrap">
+          <button
+            id="btn-labs-menu"
+            class="btn btn-secondary"
+            type="button"
+            aria-haspopup="true"
+            aria-expanded="false"
+            aria-controls="labs-menu-popover"
+          >
+            Labs <span class="caret" aria-hidden="true">&#9662;</span>
+          </button>
+          <div id="labs-menu-popover" class="labs-popover hidden" role="menu" aria-label="Choose a DBMS lab"></div>
+        </div>
+
+        <button id="btn-glossary" class="btn btn-secondary" type="button">
+          Glossary <span id="glossary-count" class="badge-count">0</span>
+        </button>
+
+        <button id="btn-reset" class="btn btn-secondary btn-reset-top" type="button" title="Reset DBMS progress">
+          Reset
+        </button>
+
+        <button
+          id="btn-help"
+          class="btn btn-secondary btn-help hidden"
+          type="button"
+          aria-label="Workbench guide"
+          title="Workbench guide"
+        >
+          ?
+        </button>
+
+        <button
+          id="btn-theme"
+          class="btn btn-secondary btn-theme"
+          type="button"
+          aria-label="Switch to dark mode"
+          title="Switch to dark mode"
+        >
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" />
+            <path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <noscript>
+      <div class="sim-load-banner" role="alert">
+        <h2 class="sim-load-banner-title">JavaScript is required</h2>
+        <p class="sim-load-banner-text">This interactive simulator needs JavaScript enabled to run. Turn on JavaScript and reload, or return to the ConQuest home page.</p>
+        <div class="sim-load-banner-actions">
+          <a class="btn btn-primary sim-load-banner-link" href="/">Back to home</a>
+        </div>
+      </div>
+    </noscript>
+
+    <div id="sim-load-error" class="sim-load-banner" role="alert" hidden>
+      <h2 class="sim-load-banner-title">Could not load the simulator</h2>
+      <p class="sim-load-banner-text">A required script failed to load. Check your connection and reload the page, or return to the ConQuest home page.</p>
+      <div class="sim-load-banner-actions">
+        <button id="btn-sim-reload" class="btn btn-primary" type="button">Reload page</button>
+        <a class="btn btn-secondary sim-load-banner-link" href="/">Back to home</a>
+      </div>
+    </div>
+
+    <main id="workspace" class="dbms-workspace">
+      <section id="lab-main" class="dbms-stage-container" aria-label="Interactive database lab"></section>
+    </main>
+
+    <footer class="dbms-footer">
+      <span>Progress is saved locally in this browser (no accounts or tracking).</span>
+      <span>Feedback: <a href="mailto:vishalv6010@gmail.com?subject=ConQuest%20feedback">Email</a></span>
+    </footer>
+  </div>
+
+  <!-- Info Drawer for Concept Cards & Glossary -->
+  <div id="drawer-backdrop" class="drawer-backdrop hidden"></div>
+  <aside
+    id="info-drawer"
+    class="info-drawer hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="drawer-title"
+  >
+    <div class="drawer-header">
+      <h2 id="drawer-title" class="drawer-title">Concept</h2>
+      <button id="btn-close-drawer" class="btn-icon" type="button" aria-label="Close drawer">
+        &times;
+      </button>
+    </div>
+    <div id="drawer-body" class="drawer-body"></div>
+  </aside>
+
+  <script id="sim-entry" type="module" src="./js/main.js?v=11"></script>
+  <script>
+    (function () {
+      var errEl = document.getElementById("sim-load-error");
+      var entry = document.getElementById("sim-entry");
+      var reloadBtn = document.getElementById("btn-sim-reload");
+      function showLoadError() {
+        if (errEl) errEl.hidden = false;
+      }
+      if (reloadBtn) {
+        reloadBtn.addEventListener("click", function () { window.location.reload(); });
+      }
+      if (entry) {
+        entry.addEventListener("error", showLoadError);
+      }
+      window.addEventListener("load", function () {
+        if (!window.__cqSimLoaded) showLoadError();
+      });
+    })();
+  </script>
+</body>
+</html>

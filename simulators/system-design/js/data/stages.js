@@ -224,21 +224,11 @@ export const stages = [
       addEdges: [
         ["app1", "cache"],
         ["app2", "cache"],
-        ["app3", "cache"],
-        ["cache", "replica1"],
-        ["cache", "replica2"]
-      ],
-      removeEdges: [
-        ["app1", "replica1"],
-        ["app2", "replica1"],
-        ["app3", "replica1"],
-        ["app1", "replica2"],
-        ["app2", "replica2"],
-        ["app3", "replica2"]
+        ["app3", "cache"]
       ]
     },
     fixSummary:
-      "An in-memory Cache sits in front of the databases using {{cache-aside}}. Around 80% of reads hit the cache (green) and never touch a DB; misses fetch from replicas and fill the cache.",
+      "An in-memory Cache sits beside the app servers using {{cache-aside}}. Around 80% of reads hit the cache (green) and never touch a DB; on a miss, the app server queries a replica directly and populates the cache.",
     traffic: {
       baseRate: 7,
       incidentRate: 26,
@@ -369,7 +359,6 @@ export const stages = [
         ["app1", "shard-router"],
         ["app2", "shard-router"],
         ["app3", "shard-router"],
-        ["cache", "shard-router"],
         ["shard-router", "shard-a"],
         ["shard-router", "shard-b"],
         ["shard-router", "shard-c"]
@@ -378,8 +367,12 @@ export const stages = [
         ["app1", "db-primary"],
         ["app2", "db-primary"],
         ["app3", "db-primary"],
-        ["cache", "replica1"],
-        ["cache", "replica2"],
+        ["app1", "replica1"],
+        ["app2", "replica1"],
+        ["app3", "replica1"],
+        ["app1", "replica2"],
+        ["app2", "replica2"],
+        ["app3", "replica2"],
         ["db-primary", "replica1"],
         ["db-primary", "replica2"]
       ]
@@ -549,7 +542,7 @@ export const stages = [
           text: "Put slow work on a {{message-queue}} processed by workers",
           correct: true,
           explanation:
-            "Decoupling with the {{producer-consumer}} pattern lets app servers answer immediately while workers drain jobs at a steady pace ({{backpressure}}).",
+            "Decoupling with the {{producer-consumer}} pattern lets app servers answer immediately while the {{message-queue|queue buffers spikes}} so workers drain jobs at a steady pace (applying {{backpressure}} if the queue fills up).",
           tradeoff:
             "Introduces eventual consistency (emails/images finish moments later) plus queue monitoring and a {{dead-letter-queue}} for failed jobs."
         }

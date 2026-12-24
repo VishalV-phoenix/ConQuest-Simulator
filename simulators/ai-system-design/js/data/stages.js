@@ -175,7 +175,7 @@ export const stages = [
     },
     metrics: {
       latencyMs: { normal: 1700, incident: 1800, fixed: 2100 },
-      costPerDay: { normal: 220, incident: 220, fixed: 245 }
+      costPerDay: { normal: 230, incident: 230, fixed: 245 }
     },
     incident: {
       title: "Made-up return policy",
@@ -841,7 +841,7 @@ export const stages = [
       removeEdges: [["prompt", "llm"]]
     },
     fixSummary:
-      "{{exact-cache|Exact}} and {{semantic-cache|semantic caching}}, {{model-routing}} to a small model, and {{output-cap|output caps}} cut illustrative cost from $270/day to $189/day.",
+      "{{exact-cache|Exact}} and {{semantic-cache|semantic caching}} (30% hit rate) cut the $270/day illustrative baseline to $189/day, while {{model-routing}} and {{output-cap|output caps}} trim cost further.",
     traffic: {
       rate: 4,
       opts: { toolShare: 0.35, skipRetrieval: 0.2, cacheHit: 0, easyShare: 0, riskyShare: 0.3, attackRate: 0.1, accessFilter: true, ingestionRate: 0.7 }
@@ -880,7 +880,7 @@ export const stages = [
         {
           text: "Add {{exact-cache|exact}} and {{semantic-cache|semantic caching}}, {{model-routing|route easy requests}} to a smaller model, trim inputs, and {{output-cap|cap output length}}",
           correct: true,
-          explanation: "Serving ~30% of hits from cache cuts the illustrative bill from $270 to $189/day, while routing easy calls to Small model saves tokens alongside {{prefix-caching}}.",
+          explanation: "Serving ~30% of hits from cache cuts the illustrative bill from $270 to $189/day, while routing easy calls to Small model saves token cost alongside {{prefix-caching}}.",
           tradeoff: "A wrong semantic cache hit can return a wrong answer, so thresholds, expiry, and router quality matter."
         }
       ]

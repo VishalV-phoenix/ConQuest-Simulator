@@ -1,6 +1,6 @@
 import { concepts } from "../data/concepts.js";
 import { PHASES } from "/shared/js/state.js?v=1";
-import { renderRichText } from "/shared/js/ui/infoDrawer.js?v=1";
+import { renderRichText } from "/shared/js/ui/infoDrawer.js?v=3";
 import { renderStageWidget } from "./widgets.js";
 
 const OPTION_LETTERS = ["A", "B", "C", "D"];

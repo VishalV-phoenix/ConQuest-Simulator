@@ -1,0 +1,44 @@
+ConQuest Simulator Licensing
+===========================
+
+1. Software Code (MIT License)
+-----------------------------
+
+Copyright (c) 2026 Vishal V.
+
+Applies to HTML, CSS, JavaScript, and automated test source code in this
+repository, excluding the educational content, PDFs, and visual assets listed
+in Section 2 below.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+2. Educational Content, PDFs, and Visual Assets (All Rights Reserved)
+---------------------------------------------------------------------
+
+Copyright (c) 2026 Vishal V. All Rights Reserved.
+
+All downloadable overview PDFs (`assets/downloads/*.pdf`), lesson text, stage
+scenarios, explanations, quiz questions, glossary entries
+(`simulators/*/js/data/*`, `simulators/*/js/tour/tour-steps.js`,
+`simulators/dbms/js/content/*`), and bespoke artwork/mascots/previews
+(`assets/hero/*`, `assets/mascots/*`, `assets/preview/*`) may be viewed and
+downloaded for personal, non-commercial learning only. No part of those works
+may be reproduced, redistributed, republished, or used commercially without prior
+written permission from the copyright holder.

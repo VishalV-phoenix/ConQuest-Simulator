@@ -179,7 +179,7 @@ export const concepts = {
     term: "Failover",
     what: "Automatically detecting that the primary database is down and promoting a healthy read replica to become the new primary.",
     why: "Without failover, a single primary crash stops all writes and breaks the system.",
-    cost: "Brief write unavailability during promotion, and async replicas may miss the very last uncommitted writes.",
+    cost: "Brief write unavailability during promotion, and async replicas may miss the very last committed writes.",
     interview: "If the primary goes down, automated failover promotes an up-to-date replica so writes can resume quickly.",
     related: ["leader-follower", "availability", "spof"]
   },
@@ -441,10 +441,10 @@ export const concepts = {
   },
   "backpressure": {
     term: "Backpressure",
-    what: "A flow-control mechanism where consumers signal or slow down incoming work—or buffer/reject excess—when they cannot keep up.",
-    why: "Stops fast traffic spikes from exhausting worker memory or crashing downstream databases.",
-    cost: "When queues hit limits, callers must wait, shed load, or receive a 429/503 error.",
-    interview: "A queue absorbs short bursts as backpressure, and if queue depth keeps climbing we autoscale workers or shed low-priority load.",
+    what: "A flow-control signal where overloaded consumers or full queues slow down or reject incoming work from upstream producers.",
+    why: "Stops sustained traffic spikes from exhausting queue/worker memory or crashing downstream databases once buffering fills up.",
+    cost: "When limits are reached, upstream callers must wait, slow down, or receive a 429/503 error.",
+    interview: "A queue buffers short bursts for load leveling, and when queue depth keeps climbing we apply backpressure—slowing producers, autoscaling workers, or shedding load.",
     related: ["message-queue", "producer-consumer"]
   },
   "kafka-rabbitmq-sqs": {

@@ -1,3 +1,5 @@
+import { trapFocusKeydown } from "/shared/js/ui/infoDrawer.js?v=3";
+
 function stripTokens(text = "") {
   return text.replace(/\{\{([a-z0-9-]+)(?:\|([^}]+))?\}\}/gi, (_, id, label) => label || id);
 }
@@ -137,7 +139,14 @@ export class FinaleModal {
       if (e.target === this.backdropEl) this.close();
     });
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && this.isOpen()) this.close();
+      if (!this.isOpen()) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        this.close();
+        return;
+      }
+      trapFocusKeydown(this.backdropEl?.querySelector(".modal-card") || this.backdropEl, e);
     });
   }
 
@@ -331,7 +340,7 @@ export class FinaleModal {
 
     this.bodyEl.appendChild(fcGrid);
 
-    // Traditional System Design back-link (section 13)
+    // Traditional System Design & DBMS back-links
     const crossLink = document.createElement("div");
     crossLink.className = "finale-crosslink";
     const crossText = document.createElement("span");
@@ -340,7 +349,13 @@ export class FinaleModal {
     link.className = "finale-link";
     link.href = "/simulators/system-design/";
     link.textContent = "Traditional System Design";
-    crossLink.append(crossText, link);
+    const sep = document.createElement("span");
+    sep.textContent = " · ";
+    const dbmsLink = document.createElement("a");
+    dbmsLink.className = "finale-link";
+    dbmsLink.href = "/simulators/dbms/";
+    dbmsLink.textContent = "DBMS";
+    crossLink.append(crossText, link, sep, dbmsLink);
     this.bodyEl.appendChild(crossLink);
 
     this.backdropEl.classList.remove("hidden");

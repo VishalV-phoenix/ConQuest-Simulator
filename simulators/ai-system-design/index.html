@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AI System Design | ConQuest Simulator</title>
   <meta name="description" content="Interactive AI system design simulator: grow a bare LLM call into a production app with RAG, memory, tools, guardrails, caching and evaluation across 18 stages." />
-  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/assets/favicon-32.png?v=2" type="image/png" sizes="32x32" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=2" sizes="180x180" />
   <meta property="og:title" content="AI System Design | ConQuest Simulator" />
   <meta property="og:description" content="Interactive AI system design simulator: grow a bare LLM call into a production app with RAG, memory, tools, guardrails, caching and evaluation across 18 stages." />
   <meta property="og:type" content="website" />
@@ -24,8 +25,8 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="./css/styles.css?v=16" />
-  <link rel="stylesheet" href="/shared/css/tour.css?v=2" />
+  <link rel="stylesheet" href="./css/styles.css?v=17" />
+  <link rel="stylesheet" href="/shared/css/tour.css?v=3" />
 </head>
 <body>
   <div class="app-shell">
@@ -113,6 +114,25 @@
       </div>
     </header>
 
+    <noscript>
+      <div class="sim-load-banner" role="alert">
+        <h2 class="sim-load-banner-title">JavaScript is required</h2>
+        <p class="sim-load-banner-text">This interactive simulator needs JavaScript enabled to run. Turn on JavaScript and reload, or return to the ConQuest home page.</p>
+        <div class="sim-load-banner-actions">
+          <a class="btn btn-primary sim-load-banner-link" href="/">Back to home</a>
+        </div>
+      </div>
+    </noscript>
+
+    <div id="sim-load-error" class="sim-load-banner" role="alert" hidden>
+      <h2 class="sim-load-banner-title">Could not load the simulator</h2>
+      <p class="sim-load-banner-text">A required script failed to load. Check your connection and reload the page, or return to the ConQuest home page.</p>
+      <div class="sim-load-banner-actions">
+        <button id="btn-sim-reload" class="btn btn-primary" type="button">Reload page</button>
+        <a class="btn btn-secondary sim-load-banner-link" href="/">Back to home</a>
+      </div>
+    </div>
+
     <!-- Mobile stage bar (visible under 900px) -->
     <div class="mobile-timeline-bar">
       <label for="mobile-stage-select" class="mobile-stage-label">Stage</label>
@@ -148,6 +168,7 @@
               id="btn-expand-timeline"
               class="btn-expand-stages"
               type="button"
+              data-tour="stages-toggle"
               aria-label="Expand stages list"
               title="Expand stages list"
             >
@@ -376,6 +397,25 @@
     <div id="drawer-body" class="drawer-body"></div>
   </aside>
 
-  <script type="module" src="./js/main.js?v=21"></script>
+  <script id="sim-entry" type="module" src="./js/main.js?v=26"></script>
+  <script>
+    (function () {
+      var errEl = document.getElementById("sim-load-error");
+      var entry = document.getElementById("sim-entry");
+      var reloadBtn = document.getElementById("btn-sim-reload");
+      function showLoadError() {
+        if (errEl) errEl.hidden = false;
+      }
+      if (reloadBtn) {
+        reloadBtn.addEventListener("click", function () { window.location.reload(); });
+      }
+      if (entry) {
+        entry.addEventListener("error", showLoadError);
+      }
+      window.addEventListener("load", function () {
+        if (!window.__cqSimLoaded) showLoadError();
+      });
+    })();
+  </script>
 </body>
 </html>

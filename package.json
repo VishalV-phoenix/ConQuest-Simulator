@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test:unit": "node --import ./tests/shared-loader.mjs --test tests/data-integrity.test.mjs tests/state.test.mjs tests/labs-math.test.mjs",
+    "test:unit": "node --import ./tests/shared-loader.mjs --test tests/data-integrity.test.mjs tests/state.test.mjs tests/labs-math.test.mjs simulators/dbms/tests/transfer.test.mjs simulators/dbms/tests/locks.test.mjs simulators/dbms/tests/lock-manager.test.mjs simulators/dbms/tests/schedule.test.mjs simulators/dbms/tests/recovery.test.mjs simulators/dbms/tests/normalize.test.mjs",
     "test:e2e": "playwright test",
     "test": "npm run test:unit && npm run test:e2e"
   },

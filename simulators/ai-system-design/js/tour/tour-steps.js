@@ -27,27 +27,8 @@ function restoreSidePanel(ctx) {
   ctx.restoredSidePanel = false;
 }
 
-function ensureStagesDrawerOpen(ctx) {
-  const stages = document.querySelector('[data-tour="stages"]');
-  const expandBtn = document.getElementById("btn-expand-timeline");
-  if (stages && !isElementVisible(stages) && expandBtn && isElementVisible(expandBtn)) {
-    ctx.restoredStagesDrawer = true;
-    expandBtn.click();
-  }
-}
-
-function restoreStagesDrawer(ctx) {
-  if (!ctx || !ctx.restoredStagesDrawer) return;
-  const stages = document.querySelector('[data-tour="stages"]');
-  const toggleBtn = document.getElementById("btn-toggle-timeline");
-  if (stages && isElementVisible(stages) && toggleBtn && isElementVisible(toggleBtn)) {
-    toggleBtn.click();
-  }
-  ctx.restoredStagesDrawer = false;
-}
-
 export const TOUR_STEPS = [
-  // Desktop and tablet (6 steps)
+  // Desktop and tablet (7 steps)
   {
     id: "welcome",
     target: null,
@@ -97,14 +78,21 @@ export const TOUR_STEPS = [
     profiles: ["desktop", "tablet"],
   },
   {
-    id: "glossary",
+    id: "stages",
     target: "stages",
-    highlightTargets: ["stages", "glossary", "overview-pdf"],
-    title: "Stages, Glossary & PDF",
-    text: "Revisit finished stages here, browse terms in Glossary, grab the Overview PDF, or press ? to replay this tour.",
+    fallbackTarget: "stages-toggle",
+    title: "Stages",
+    text: "Revisit finished stages here.",
     placement: ["right", "bottom", "top", "left"],
-    before: ensureStagesDrawerOpen,
-    after: restoreStagesDrawer,
+    profiles: ["desktop", "tablet"],
+  },
+  {
+    id: "glossary",
+    target: "overview-pdf",
+    highlightTargets: ["overview-pdf", "help"],
+    title: "Help and reference",
+    text: "Open the Glossary or Overview PDF. Press ? to replay this guide.",
+    placement: ["bottom", "left", "right", "top"],
     pose: "eyes_open",
     profiles: ["desktop", "tablet"],
   },

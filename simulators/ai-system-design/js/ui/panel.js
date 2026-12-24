@@ -1,6 +1,6 @@
 import { concepts } from "../data/concepts.js?v=5";
 import { PHASES } from "/shared/js/state.js?v=1";
-import { renderRichText } from "/shared/js/ui/infoDrawer.js?v=1";
+import { renderRichText } from "/shared/js/ui/infoDrawer.js?v=3";
 import { renderMiniLab } from "./labs.js?v=10";
 import { renderStageWidget } from "./widgets.js";
 

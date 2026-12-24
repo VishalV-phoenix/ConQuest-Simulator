@@ -196,6 +196,25 @@
   color: var(--text-muted, #6B7280);
 }
 
+.help-privacy-note {
+  margin: 4px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--border, #E5E7EB);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-muted, #6B7280);
+}
+
+.help-privacy-note a {
+  color: var(--primary-text, var(--primary, #2563EB));
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.help-privacy-note a:hover {
+  text-decoration: underline;
+}
+
 @media (max-width: 699px) {
   .help-phone-actions {
     display: grid;

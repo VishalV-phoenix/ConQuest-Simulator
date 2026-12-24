@@ -1,3 +1,5 @@
+import { trapFocusKeydown } from "/shared/js/ui/infoDrawer.js?v=3";
+
 function stripTokens(text = "") {
   return text.replace(/\{\{([a-z0-9-]+)(?:\|([^}]+))?\}\}/gi, (_, id, label) => label || id);
 }
@@ -36,6 +38,7 @@ export class FinaleModal {
     this.closeBtn = document.getElementById("btn-close-finale");
     this.doneBtn = document.getElementById("btn-finale-back");
     this.onReplayStage = onReplayStage;
+    this._prevFocus = null;
 
     this.closeBtn?.addEventListener("click", () => this.close());
     this.doneBtn?.addEventListener("click", () => this.close());
@@ -43,7 +46,14 @@ export class FinaleModal {
       if (e.target === this.backdropEl) this.close();
     });
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && this.isOpen()) this.close();
+      if (!this.isOpen()) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        this.close();
+        return;
+      }
+      trapFocusKeydown(this.backdropEl?.querySelector(".modal-card") || this.backdropEl, e);
     });
   }
 
@@ -53,6 +63,7 @@ export class FinaleModal {
 
   open(stages) {
     if (!this.backdropEl || !this.bodyEl) return;
+    this._prevFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     this.bodyEl.innerHTML = "";
 
     const intro = document.createElement("p");
@@ -148,8 +159,16 @@ export class FinaleModal {
     link.className = "finale-link";
     link.href = "/simulators/ai-system-design/";
     link.textContent = "AI System Design";
+    const sep = document.createElement("span");
+    sep.textContent = " · ";
+    const dbmsLink = document.createElement("a");
+    dbmsLink.className = "finale-link";
+    dbmsLink.href = "/simulators/dbms/";
+    dbmsLink.textContent = "DBMS";
     crossLink.appendChild(crossText);
     crossLink.appendChild(link);
+    crossLink.appendChild(sep);
+    crossLink.appendChild(dbmsLink);
     this.bodyEl.appendChild(crossLink);
 
     this.backdropEl.classList.remove("hidden");
@@ -158,5 +177,9 @@ export class FinaleModal {
 
   close() {
     this.backdropEl?.classList.add("hidden");
+    if (this._prevFocus && document.contains(this._prevFocus) && typeof this._prevFocus.focus === "function") {
+      this._prevFocus.focus();
+    }
+    this._prevFocus = null;
   }
 }

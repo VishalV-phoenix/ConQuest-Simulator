@@ -30,6 +30,14 @@ Complete these steps once you have your production domain (replace `<SITE_URL>` 
 <meta name="twitter:image" content="<SITE_URL>/assets/hero/og.png" />
 ```
 
+### `simulators/dbms/index.html` (inside `<head>`)
+```html
+<link rel="canonical" href="<SITE_URL>/simulators/dbms/" />
+<meta property="og:url" content="<SITE_URL>/simulators/dbms/" />
+<meta property="og:image" content="<SITE_URL>/assets/hero/og.png" />
+<meta name="twitter:image" content="<SITE_URL>/assets/hero/og.png" />
+```
+
 *(Note: Keep `404.html` with `<meta name="robots" content="noindex" />` and **no** canonical tag.)*
 
 ---
@@ -60,6 +68,9 @@ List only the real, indexable pages (do not include `404.html`):
   </url>
   <url>
     <loc><SITE_URL>/simulators/ai-system-design/</loc>
+  </url>
+  <url>
+    <loc><SITE_URL>/simulators/dbms/</loc>
   </url>
 </urlset>
 ```

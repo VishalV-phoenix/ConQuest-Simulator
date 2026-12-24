@@ -5,11 +5,11 @@ import { ArchitectureGraph, buildTopology } from "./engine/graph.js?v=15";
 import { TrafficSimulator } from "./engine/traffic.js?v=14";
 import { PHASES, SimulationState } from "/shared/js/state.js?v=1";
 import { initThemeToggle } from "/shared/js/theme.js?v=1";
-import { initTour } from "/shared/js/tour/tour.js?v=1";
-import { TOUR_STEPS } from "./tour/tour-steps.js";
-import { InfoDrawer } from "/shared/js/ui/infoDrawer.js?v=1";
-import { FinaleModal } from "./ui/finale.js?v=11";
-import { SidePanelUI } from "./ui/panel.js?v=15";
+import { initTour } from "/shared/js/tour/tour.js?v=3";
+import { TOUR_STEPS } from "./tour/tour-steps.js?v=2";
+import { InfoDrawer, trapFocusKeydown } from "/shared/js/ui/infoDrawer.js?v=3";
+import { FinaleModal } from "./ui/finale.js?v=13";
+import { SidePanelUI } from "./ui/panel.js?v=16";
 import { TimelineUI } from "/shared/js/ui/timeline.js?v=1";
 
 const RUNNING_DURATION_MS = 4500;
@@ -196,12 +196,21 @@ const sidePanelUI = new SidePanelUI(document.getElementById("side-panel-content"
   onOpenFinale: () => finaleModal.open(stages)
 });
 
-function hideCrashModal() {
+let crashModalPrevFocus = null;
+
+function hideCrashModal({ restoreFocus = true } = {}) {
   crashModalBackdropEl?.classList.add("hidden");
+  if (restoreFocus && crashModalPrevFocus && document.contains(crashModalPrevFocus) && typeof crashModalPrevFocus.focus === "function") {
+    crashModalPrevFocus.focus();
+  }
+  crashModalPrevFocus = null;
 }
 
 function showCrashModal(stage, { isReview = false } = {}) {
   if (!crashModalBackdropEl) return;
+  if (crashModalBackdropEl.classList.contains("hidden")) {
+    crashModalPrevFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  }
   crashModalTitleEl.textContent = stage.incident.title;
   crashModalTextEl.textContent = stage.incident.text.replace(
     /\{\{([a-z0-9-]+)(?:\|([^}]+))?\}\}/gi,
@@ -515,15 +524,16 @@ function getScrollBehavior() {
   return window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ? "auto" : "smooth";
 }
 
-btnCloseCrashModal?.addEventListener("click", hideCrashModal);
+btnCloseCrashModal?.addEventListener("click", () => hideCrashModal());
 btnCrashInspect?.addEventListener("click", () => {
-  hideCrashModal();
+  hideCrashModal({ restoreFocus: false });
   const diagramEl = document.querySelector(".diagram-canvas-wrap");
   if (diagramEl) {
     diagramEl.scrollIntoView({ behavior: getScrollBehavior(), block: "start" });
   }
 });
 btnCrashFix?.addEventListener("click", () => {
+  hideCrashModal({ restoreFocus: false });
   if (workspaceEl?.classList.contains("is-side-collapsed")) {
     setSidePanelHidden(false);
   }
@@ -544,8 +554,14 @@ crashModalBackdropEl?.addEventListener("click", (e) => {
 
 document.addEventListener("keydown", (e) => {
   const modalOpen = crashModalBackdropEl && !crashModalBackdropEl.classList.contains("hidden");
-  if (e.key === "Escape" && modalOpen) {
-    hideCrashModal();
+  if (modalOpen) {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      e.stopPropagation();
+      hideCrashModal();
+      return;
+    }
+    trapFocusKeydown(crashModalBackdropEl.querySelector(".modal-card") || crashModalBackdropEl, e);
     return;
   }
 
@@ -759,10 +775,19 @@ function ensureHelpMenu() {
     tipsList.appendChild(li);
   }
 
+  const privacyNote = document.createElement("p");
+  privacyNote.className = "help-privacy-note";
+  privacyNote.appendChild(document.createTextNode("Saved locally in this browser (no tracking). Feedback: "));
+  const mail = document.createElement("a");
+  mail.href = "mailto:vishalv6010@gmail.com?subject=ConQuest%20feedback";
+  mail.textContent = "Email";
+  privacyNote.appendChild(mail);
+
   helpMenuEl.appendChild(head);
   helpMenuEl.appendChild(replayBtn);
   helpMenuEl.appendChild(phoneActions);
   helpMenuEl.appendChild(tipsList);
+  helpMenuEl.appendChild(privacyNote);
 
   document.body.appendChild(helpBackdropEl);
   document.body.appendChild(helpMenuEl);
@@ -813,9 +838,12 @@ window.addEventListener("resize", () => {
 });
 
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && isHelpMenuOpen() && !tour.isActive()) {
+  if (!isHelpMenuOpen() || tour.isActive()) return;
+  if (e.key === "Escape") {
     closeHelpMenu();
+    return;
   }
+  trapFocusKeydown(helpMenuEl, e);
 });
 
 const AUDIT_CHIP_SAMPLES = [
@@ -874,8 +902,15 @@ if (new URLSearchParams(window.location.search).get("audit") === "1") {
   graph.auditAllStages(stages, AUDIT_CHIP_SAMPLES);
 }
 
-state.subscribe(() => renderUI());
-syncViewToState();
-if (tour.shouldAutoStart()) {
-  tour.startTour();
+try {
+  state.subscribe(() => renderUI());
+  syncViewToState();
+  if (tour.shouldAutoStart()) {
+    tour.startTour();
+  }
+  window.__cqSimLoaded = true;
+} catch (err) {
+  console.error(err);
+  const errEl = document.getElementById("sim-load-error");
+  if (errEl) errEl.hidden = false;
 }

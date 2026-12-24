@@ -97,7 +97,9 @@ function rectsOverlap(a, b) {
 function selectMascotSpec(step, cardRect, targetRect, placedEdge, isDocked) {
   if (isDocked || !targetRect) {
     return {
-      src: "/assets/mascots/cloud_mascot.svg",
+      src: "/assets/mascots/cloud_mascot.webp",
+      width: 180,
+      height: 118,
       edge: isDocked ? "inline" : null,
       mirrored: false,
     };
@@ -105,7 +107,9 @@ function selectMascotSpec(step, cardRect, targetRect, placedEdge, isDocked) {
 
   if (step.pose === "eyes_open") {
     return {
-      src: "/assets/mascots/cloud_eyes_open.svg",
+      src: "/assets/mascots/cloud_eyes_open.webp",
+      width: 180,
+      height: 159,
       edge: placedEdge || "top",
       mirrored: false,
     };
@@ -121,7 +125,9 @@ function selectMascotSpec(step, cardRect, targetRect, placedEdge, isDocked) {
 
   if (Math.abs(dy) <= Math.abs(dx) * TAN_30 && (dx !== 0 || dy !== 0)) {
     return {
-      src: dx >= 0 ? "/assets/mascots/cloud_pointing_right.svg" : "/assets/mascots/cloud_pointing_left.svg",
+      src: dx >= 0 ? "/assets/mascots/cloud_pointing_right.webp" : "/assets/mascots/cloud_pointing_left.webp",
+      width: 180,
+      height: dx >= 0 ? 128 : 137,
       edge: placedEdge || (dx >= 0 ? "right" : "left"),
       mirrored: false,
     };
@@ -129,14 +135,18 @@ function selectMascotSpec(step, cardRect, targetRect, placedEdge, isDocked) {
 
   if (dy < 0) {
     return {
-      src: "/assets/mascots/cloud_pointing_top_left.svg",
+      src: "/assets/mascots/cloud_pointing_top_left.webp",
+      width: 180,
+      height: 170,
       edge: placedEdge || "top",
       mirrored: dx > 0,
     };
   }
 
   return {
-    src: "/assets/mascots/cloud_pointing_down_right.svg",
+    src: "/assets/mascots/cloud_pointing_down_right.webp",
+    width: 180,
+    height: 124,
     edge: placedEdge || "bottom",
     mirrored: dx < 0,
   };
@@ -188,6 +198,8 @@ export function initTour(deps = {}) {
 
     mascotEl = document.createElement("img");
     mascotEl.className = "tour-mascot";
+    mascotEl.width = 180;
+    mascotEl.height = 118;
     mascotEl.alt = "";
     mascotEl.setAttribute("aria-hidden", "true");
 
@@ -305,6 +317,10 @@ export function initTour(deps = {}) {
 
     if (mascotEl.getAttribute("src") !== spec.src) {
       mascotEl.setAttribute("src", spec.src);
+    }
+    if (spec.width && spec.height) {
+      mascotEl.width = spec.width;
+      mascotEl.height = spec.height;
     }
     mascotEl.classList.remove("hidden");
 
@@ -646,6 +662,28 @@ export function initTour(deps = {}) {
       e.preventDefault();
       e.stopPropagation();
       back();
+      return;
+    }
+    if (e.key === "Tab") {
+      const focusables = [...cardEl.querySelectorAll("button:not([disabled]), a[href], [tabindex]:not([tabindex='-1'])")];
+      if (!focusables.length) {
+        e.preventDefault();
+        return;
+      }
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (!cardEl.contains(e.target)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+        return;
+      }
+      if (e.shiftKey && e.target === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && e.target === last) {
+        e.preventDefault();
+        first.focus();
+      }
       return;
     }
     if (e.key === "Enter") {

@@ -2950,3 +2950,18 @@ body {
   background: var(--bg-subtle);
   border-color: var(--border-strong);
 }
+
+.sim-load-banner {
+  max-width: 560px;
+  margin: 24px auto;
+  padding: 20px 24px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  color: var(--text);
+}
+.sim-load-banner[hidden] { display: none; }
+.sim-load-banner-title { margin: 0 0 8px; font-size: 18px; color: var(--text); }
+.sim-load-banner-text { margin: 0 0 16px; font-size: 14px; line-height: 1.5; color: var(--text-muted); }
+.sim-load-banner-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.sim-load-banner-link { text-decoration: none; }

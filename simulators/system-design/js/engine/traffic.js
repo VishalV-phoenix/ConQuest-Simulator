@@ -311,8 +311,8 @@ export class TrafficSimulator {
     this.dots.push(dot);
   }
 
-  _spawnCacheFill(replicaId, now) {
-    const pathEl = this.graph.getEdgePath("cache", replicaId);
+  _spawnCacheFill(appId, now) {
+    const pathEl = this.graph.getEdgePath(appId, "cache");
     if (!pathEl || !pathEl.isConnected) return;
     const totalLen = pathEl.getTotalLength();
     if (!totalLen) return;
@@ -325,7 +325,7 @@ export class TrafficSimulator {
 
     const dot = {
       el,
-      fromId: replicaId,
+      fromId: appId,
       toId: "cache",
       pathEl,
       totalLen,
@@ -336,7 +336,7 @@ export class TrafficSimulator {
       isReplication: false,
       isCacheFill: true,
       isCacheMiss: false,
-      reverse: true,
+      reverse: false,
       fading: false,
       fadeElapsed: 0
     };
@@ -511,7 +511,7 @@ export class TrafficSimulator {
     dot.el.setAttribute("cy", pt.y.toFixed(1));
   }
 
-  _pickNextNode(nodeId, isWrite = false, isRecentWriterRead = false) {
+  _pickNextNode(nodeId, isWrite = false, isRecentWriterRead = false, isCacheMiss = false) {
     const targets = this.graph.getOutgoingEdges(nodeId);
     if (!targets.length) return null;
     if (targets.length === 1) return targets[0];
@@ -520,7 +520,7 @@ export class TrafficSimulator {
     if (nodeId.startsWith("app")) {
       if (targets.includes("db-primary")) {
         if (isWrite || isRecentWriterRead) return "db-primary";
-        if (targets.includes("cache")) return "cache";
+        if (!isCacheMiss && targets.includes("cache")) return "cache";
         const replicas = targets.filter((t) => t.startsWith("replica"));
         if (replicas.length) {
           const idx = this.rrIndex.get(`${nodeId}-reads`) || 0;
@@ -530,7 +530,7 @@ export class TrafficSimulator {
         }
       }
       if (targets.includes("shard-router")) {
-        if (isWrite) return "shard-router";
+        if (isWrite || isCacheMiss) return "shard-router";
         if (targets.includes("cache")) return "cache";
         return "shard-router";
       }
@@ -693,7 +693,30 @@ export class TrafficSimulator {
       }
     }
 
-    // Cache node: hit stops green at cache; miss continues to a replica then fills cache
+    // Returning cache-aside miss arrives back at its app server and routes directly to DB replica/shards
+    if (dot.isCacheMiss && nodeId.startsWith("app")) {
+      dot.reverse = false;
+      const nextId = this._pickNextNode(nodeId, false, false, true);
+      if (!nextId) {
+        dot.el.remove();
+        return false;
+      }
+      const nextPath = this.graph.getEdgePath(nodeId, nextId);
+      const totalLen = nextPath?.isConnected ? nextPath.getTotalLength() : 0;
+      if (!totalLen) {
+        dot.el.remove();
+        return false;
+      }
+      dot.fromId = nodeId;
+      dot.toId = nextId;
+      dot.pathEl = nextPath;
+      dot.totalLen = totalLen;
+      dot.progress = 0;
+      this._positionDot(dot);
+      return true;
+    }
+
+    // Cache node: hit stops green at cache; miss returns to app server (cache-aside) to fetch from DB
     if (nodeId === "cache") {
       if (Math.random() < this.hitRate) {
         dot.el.setAttribute("fill", COLORS.cache);
@@ -702,7 +725,22 @@ export class TrafficSimulator {
         this.recentOutcomes.push({ t: now, ok: true });
         return true;
       }
+      const appId = dot.callerAppId || "app2";
+      const backPath = this.graph.getEdgePath(appId, "cache");
+      const totalLen = backPath?.isConnected ? backPath.getTotalLength() : 0;
+      if (!totalLen) {
+        dot.el.remove();
+        return false;
+      }
       dot.isCacheMiss = true;
+      dot.reverse = true;
+      dot.fromId = "cache";
+      dot.toId = appId;
+      dot.pathEl = backPath;
+      dot.totalLen = totalLen;
+      dot.progress = 0;
+      this._positionDot(dot);
+      return true;
     }
 
     // When a write hits DB Primary, replicate to connected Read Replicas
@@ -718,15 +756,11 @@ export class TrafficSimulator {
       return false;
     }
 
-    const nextId = this._pickNextNode(nodeId, dot.isWrite, dot.isRecentWriterRead);
+    const nextId = this._pickNextNode(nodeId, dot.isWrite, dot.isRecentWriterRead, dot.isCacheMiss);
     if (!nextId) {
-      // Cache miss reaching a replica or shard fills the cache on the way back
-      if (dot.isCacheMiss) {
-        if (nodeId.startsWith("replica")) {
-          this._spawnCacheFill(nodeId, now);
-        } else if (nodeId.startsWith("shard-") && this.graph.getEdgePath("cache", "shard-router")) {
-          this._spawnCacheFill("shard-router", now);
-        }
+      // Cache miss reaching a replica or shard fills the cache via the requesting app server
+      if (dot.isCacheMiss && (nodeId.startsWith("replica") || nodeId.startsWith("shard-"))) {
+        this._spawnCacheFill(dot.callerAppId || "app2", now);
       }
       this.recentOutcomes.push({ t: now, ok: true });
       dot.el.remove();
@@ -744,6 +778,9 @@ export class TrafficSimulator {
       return false;
     }
 
+    if (nodeId.startsWith("app") && nextId === "cache") {
+      dot.callerAppId = nodeId;
+    }
     dot.fromId = nodeId;
     dot.toId = nextId;
     dot.pathEl = nextPath;

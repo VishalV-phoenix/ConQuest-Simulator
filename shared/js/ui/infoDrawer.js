@@ -2,7 +2,42 @@
  * Renders text containing {{term-id}} markers into a DocumentFragment
  * with underlined terms and clickable ⓘ buttons.
  */
-export function renderRichText(text, concepts = {}) {
+export function getFocusableElements(container) {
+  if (!container) return [];
+  return [...container.querySelectorAll(
+    'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+  )].filter((el) => {
+    if (el.closest("[hidden], .hidden")) return false;
+    const style = window.getComputedStyle(el);
+    return style.display !== "none" && style.visibility !== "hidden";
+  });
+}
+
+export function trapFocusKeydown(container, e) {
+  if (e.key !== "Tab" || !container) return;
+  const focusables = getFocusableElements(container);
+  if (!focusables.length) {
+    e.preventDefault();
+    return;
+  }
+  const first = focusables[0];
+  const last = focusables[focusables.length - 1];
+  const active = document.activeElement;
+  if (!container.contains(active)) {
+    e.preventDefault();
+    (e.shiftKey ? last : first).focus();
+    return;
+  }
+  if (e.shiftKey && active === first) {
+    e.preventDefault();
+    last.focus();
+  } else if (!e.shiftKey && active === last) {
+    e.preventDefault();
+    first.focus();
+  }
+}
+
+export function renderRichText(text, concepts = {}, { buttonChip = false } = {}) {
   const frag = document.createDocumentFragment();
   if (!text) return frag;
 
@@ -20,23 +55,33 @@ export function renderRichText(text, concepts = {}) {
     const concept = concepts[termId];
 
     if (concept) {
-      const container = document.createElement("span");
-      container.className = "term-wrap";
+      if (buttonChip) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "term-chip";
+        btn.dataset.conceptId = termId;
+        btn.setAttribute("aria-label", `Learn about ${concept.term}`);
+        btn.textContent = customLabel || concept.term.toLowerCase();
+        frag.appendChild(btn);
+      } else {
+        const container = document.createElement("span");
+        container.className = "term-wrap";
 
-      const wrap = document.createElement("span");
-      wrap.className = "term-chip";
-      wrap.textContent = customLabel || concept.term.toLowerCase();
+        const wrap = document.createElement("span");
+        wrap.className = "term-chip";
+        wrap.textContent = customLabel || concept.term.toLowerCase();
 
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "term-info-btn";
-      btn.dataset.conceptId = termId;
-      btn.setAttribute("aria-label", `Learn about ${concept.term}`);
-      btn.textContent = "i";
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "term-info-btn";
+        btn.dataset.conceptId = termId;
+        btn.setAttribute("aria-label", `Learn about ${concept.term}`);
+        btn.textContent = "i";
 
-      container.appendChild(wrap);
-      container.appendChild(btn);
-      frag.appendChild(container);
+        container.appendChild(wrap);
+        container.appendChild(btn);
+        frag.appendChild(container);
+      }
     } else {
       frag.appendChild(document.createTextNode(customLabel || termId));
     }
@@ -60,15 +105,21 @@ export class InfoDrawer {
     this.bodyEl = document.getElementById("drawer-body");
     this.closeBtn = document.getElementById("btn-close-drawer");
     this._lastFocus = null;
+    this._expandedTrigger = null;
     this._glossaryQuery = "";
     this._isGlossaryOpen = false;
 
     this.closeBtn.addEventListener("click", () => this.close());
     this.backdrop.addEventListener("click", () => this.close());
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && !this.drawer.classList.contains("hidden")) {
+      if (this.drawer.classList.contains("hidden")) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
         this.close();
+        return;
       }
+      trapFocusKeydown(this.drawer, e);
     });
   }
 
@@ -255,15 +306,28 @@ export class InfoDrawer {
     this._glossaryQuery = "";
     this.drawer.classList.add("hidden");
     this.backdrop.classList.add("hidden");
-    if (this._lastFocus && typeof this._lastFocus.focus === "function") {
-      this._lastFocus.focus();
+    if (this._expandedTrigger) {
+      this._expandedTrigger.setAttribute("aria-expanded", "false");
+      this._expandedTrigger = null;
+    }
+    const target =
+      this._lastFocus && document.contains(this._lastFocus)
+        ? this._lastFocus
+        : document.getElementById("btn-glossary");
+    if (target && typeof target.focus === "function") {
+      target.focus();
     }
     this._lastFocus = null;
   }
 
   _rememberFocus() {
     if (this.drawer.classList.contains("hidden")) {
-      this._lastFocus = document.activeElement;
+      this._lastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      const trigger = this._lastFocus?.closest?.("#btn-glossary, .term-info-btn, button.term-chip");
+      if (trigger) {
+        this._expandedTrigger = trigger;
+        trigger.setAttribute("aria-expanded", "true");
+      }
     }
   }
 

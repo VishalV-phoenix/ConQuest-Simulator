@@ -1,0 +1,14 @@
+node_modules/
+tests/
+simulators/dbms/tests/
+test-results/
+playwright-report/
+blob-report/
+playwright/
+playwright.config.mjs
+package.json
+package-lock.json
+.github/
+.git/
+DEPLOY.md
+README.md
