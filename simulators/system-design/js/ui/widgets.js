@@ -1,6 +1,13 @@
 const SVG_NS = "http://www.w3.org/2000/svg";
 
-const SERVER_COLORS = ["#2563EB", "#0D9488", "#16A34A", "#7C3AED", "#D97706", "#DC2626"];
+const SERVER_COLORS = [
+  "var(--primary-text, #2563EB)",
+  "var(--cache, #0D9488)",
+  "var(--ok, #16A34A)",
+  "var(--violet, #7C3AED)",
+  "var(--warn, #D97706)",
+  "var(--error, #DC2626)"
+];
 const SERVER_NAMES = ["A", "B", "C", "D", "E", "F"];
 const SAMPLE_KEYS = Array.from({ length: 16 }, (_, i) => (i * 22.5 + 10) % 360);
 
@@ -120,7 +127,7 @@ function renderHashRingWidget() {
         cy,
         r,
         fill: "none",
-        stroke: "#CBD5E1",
+        stroke: "var(--border-strong, #CBD5E1)",
         "stroke-width": 2.5
       })
     );
@@ -135,8 +142,8 @@ function renderHashRingWidget() {
           cx: pt.x.toFixed(1),
           cy: pt.y.toFixed(1),
           r: moved ? 4.5 : 3.2,
-          fill: moved ? "#F59E0B" : SERVER_COLORS[owner],
-          stroke: moved ? "#1F2937" : "none",
+          fill: moved ? "var(--warn, #F59E0B)" : SERVER_COLORS[owner],
+          stroke: moved ? "var(--text, #1F2937)" : "none",
           "stroke-width": moved ? 1 : 0
         })
       );
@@ -152,7 +159,7 @@ function renderHashRingWidget() {
           cy: pt.y.toFixed(1),
           r: 6,
           fill: SERVER_COLORS[vn.serverIdx],
-          stroke: "#FFFFFF",
+          stroke: "var(--bg-surface, #FFFFFF)",
           "stroke-width": 1.5
         })
       );
@@ -174,7 +181,7 @@ function renderHashRingWidget() {
       "text-anchor": "middle",
       "font-size": "12",
       "font-weight": "700",
-      fill: "#1F2937"
+      fill: "var(--text, #1F2937)"
     });
     centerText.textContent = `${serverCount} Shards`;
     svg.appendChild(centerText);
@@ -184,7 +191,7 @@ function renderHashRingWidget() {
       y: cy + 12,
       "text-anchor": "middle",
       "font-size": "10",
-      fill: "#6B7280"
+      fill: "var(--text-muted, #6B7280)"
     });
     subText.textContent = `${vnodes.length} vnodes`;
     svg.appendChild(subText);

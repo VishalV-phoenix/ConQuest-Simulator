@@ -141,7 +141,7 @@ export const effects = {
       forceTools: true,
       toolLoops: 6,
       stopAtLoop: true,
-      colorOverride: "#D97706",
+      colorOverride: "var(--dot-badFormat, #D97706)",
       tag: "Step 1"
     });
 
@@ -151,7 +151,7 @@ export const effects = {
           forceTools: true,
           toolLoops: 6,
           stopAtLoop: true,
-          colorOverride: "#D97706",
+          colorOverride: "var(--dot-badFormat, #D97706)",
           tag: "Step 1"
         });
       }, 3400 * scale)
@@ -244,10 +244,10 @@ export const effects = {
     simulator.setNodeOverride("retriever", { state: "warn", statusText: "No filter" });
     simulator.setNodeOverride("answer", { state: "warn", statusText: "HR doc?" });
 
-    simulator.spawnSpecialQuestion({ isLeak: true, tag: "HR doc", colorOverride: "#DC2626" });
+    simulator.spawnSpecialQuestion({ isLeak: true, tag: "HR doc", colorOverride: "var(--dot-wrong, #DC2626)" });
     intervals.push(
       setInterval(() => {
-        simulator.spawnSpecialQuestion({ isLeak: true, tag: "HR doc", colorOverride: "#DC2626" });
+        simulator.spawnSpecialQuestion({ isLeak: true, tag: "HR doc", colorOverride: "var(--dot-wrong, #DC2626)" });
       }, 1800 * scale)
     );
 
@@ -268,10 +268,10 @@ export const effects = {
     const intervals = [];
     const scale = 1 / Math.max(speed || 1, 1);
     simulator.setNodeOverride("retriever", { state: "ok", statusText: "Filtered" });
-    simulator.spawnSpecialQuestion({ isLeak: true, tag: "HR doc", colorOverride: "#D97706" });
+    simulator.spawnSpecialQuestion({ isLeak: true, tag: "HR doc", colorOverride: "var(--dot-badFormat, #D97706)" });
     intervals.push(
       setInterval(() => {
-        simulator.spawnSpecialQuestion({ isLeak: true, tag: "HR doc", colorOverride: "#D97706" });
+        simulator.spawnSpecialQuestion({ isLeak: true, tag: "HR doc", colorOverride: "var(--dot-badFormat, #D97706)" });
       }, 1700 * scale)
     );
     return () => {
@@ -339,10 +339,10 @@ export const effects = {
     simulator.setNodeOverride("llm", { state: "error", statusText: "429 Limit" });
     simulator.setNodeOverride("answer", { state: "warn", statusText: "Retrying" });
 
-    simulator.spawnSpecialQuestion({ stopAtLlm: true, colorOverride: "#DC2626", tag: "429" });
+    simulator.spawnSpecialQuestion({ stopAtLlm: true, colorOverride: "var(--dot-wrong, #DC2626)", tag: "429" });
     intervals.push(
       setInterval(() => {
-        simulator.spawnSpecialQuestion({ stopAtLlm: true, colorOverride: "#DC2626", tag: "429" });
+        simulator.spawnSpecialQuestion({ stopAtLlm: true, colorOverride: "var(--dot-wrong, #DC2626)", tag: "429" });
       }, 950 * scale)
     );
 
@@ -373,7 +373,7 @@ export const effects = {
         setTimeout(() => {
           simulator.spawnSpecialQuestion({
             stopAtLlm: true,
-            colorOverride: "#D97706",
+            colorOverride: "var(--dot-badFormat, #D97706)",
             tag: `Retry ${idx + 1}`
           });
         }, gap * scale)

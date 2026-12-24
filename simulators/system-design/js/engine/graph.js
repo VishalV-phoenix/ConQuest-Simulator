@@ -1237,7 +1237,7 @@ export class ArchitectureGraph {
         y1: Math.round(splitY),
         x2: Math.round(x2),
         y2: Math.round(splitY),
-        stroke: "#DC2626",
+        stroke: "var(--error, #DC2626)",
         "stroke-width": 2.5,
         "stroke-dasharray": "6 5"
       })

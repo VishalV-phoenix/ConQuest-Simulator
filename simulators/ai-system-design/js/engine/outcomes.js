@@ -1,11 +1,11 @@
 export const OUTCOME_COLORS = {
-  question: "#2563EB",
-  grounded: "#16A34A",
-  wrong: "#DC2626",
-  badFormat: "#D97706",
-  cached: "#0D9488",
-  blocked: "#64748B",
-  ingestion: "#9333EA"
+  question: "var(--dot-question, #2563EB)",
+  grounded: "var(--dot-grounded, #16A34A)",
+  wrong: "var(--dot-wrong, #DC2626)",
+  badFormat: "var(--dot-badFormat, #D97706)",
+  cached: "var(--dot-cached, #0D9488)",
+  blocked: "var(--dot-blocked, #64748B)",
+  ingestion: "var(--dot-ingestion, #9333EA)"
 };
 
 const OUTCOME_KEYS = ["grounded", "wrong", "badFormat", "cached", "blocked"];

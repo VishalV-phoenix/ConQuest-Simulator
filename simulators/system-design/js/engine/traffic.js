@@ -9,12 +9,12 @@ const LOAD_WINDOW_MS = 1200;
 const DOT_RADIUS = 6;
 
 const COLORS = {
-  normal: "#2563EB",
-  cache: "#16A34A",
-  write: "#0D9488",
-  static: "#64748B",
-  warn: "#F59E0B",
-  error: "#DC2626"
+  normal: "var(--dot-normal, #2563EB)",
+  cache: "var(--dot-cache, #16A34A)",
+  write: "var(--dot-write, #0D9488)",
+  static: "var(--dot-static, #64748B)",
+  warn: "var(--dot-warn, #F59E0B)",
+  error: "var(--dot-error, #DC2626)"
 };
 
 function prefersReducedMotion() {

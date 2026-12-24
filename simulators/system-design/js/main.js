@@ -4,6 +4,7 @@ import { effects } from "./engine/effects.js";
 import { ArchitectureGraph, buildTopology } from "./engine/graph.js";
 import { TrafficSimulator } from "./engine/traffic.js";
 import { PHASES, SimulationState } from "/shared/js/state.js?v=1";
+import { initThemeToggle } from "/shared/js/theme.js?v=1";
 import { initTour } from "/shared/js/tour/tour.js?v=1";
 import { TOUR_STEPS } from "./tour/tour-steps.js";
 import { InfoDrawer } from "/shared/js/ui/infoDrawer.js?v=1";
@@ -47,7 +48,10 @@ const glossaryCountEl = document.getElementById("glossary-count");
 const btnSpeed = document.getElementById("btn-speed");
 const btnGlossary = document.getElementById("btn-glossary");
 const btnReset = document.getElementById("btn-reset");
+const btnTheme = document.getElementById("btn-theme");
 const btnHelp = document.getElementById("btn-help");
+
+initThemeToggle(btnTheme);
 
 let speed = 1;
 let activePhaseTimer = null;
