@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://conquest-simulator.vercel.app/</loc>
+  </url>
+  <url>
+    <loc>https://conquest-simulator.vercel.app/simulators/system-design/</loc>
+  </url>
+  <url>
+    <loc>https://conquest-simulator.vercel.app/simulators/ai-system-design/</loc>
+  </url>
+  <url>
+    <loc>https://conquest-simulator.vercel.app/simulators/dbms/</loc>
+  </url>
+</urlset>
